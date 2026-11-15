@@ -823,6 +823,10 @@ const tool = tools.find((t) => t.id === 'task-organizer')!;
       saveState();
       renderList();
     }
+    let listDrag = null;
+    function clearListMarks() {
+      document.querySelectorAll('.list-row').forEach((r) => { r.style.boxShadow = ''; });
+    }
     function renderList() {
       const body = document.getElementById('listBody');
       if (!body) return;
@@ -845,10 +849,46 @@ const tool = tools.find((t) => t.id === 'task-organizer')!;
         sec.innerHTML = `<h2 class="text-sm font-bold text-white mb-2">${icon} ${escapeHtml(title)} <span class="text-zinc-500 font-mono text-xs">${d}/${tasks.length}</span></h2>`;
         tasks.forEach((t) => {
           const row = document.createElement('label');
-          row.className = 'flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-zinc-900 cursor-pointer select-none';
-          row.innerHTML = `<input type="checkbox" class="w-5 h-5 accent-purple-500 flex-shrink-0" ${t.done ? 'checked' : ''}><span dir="auto" class="text-sm ${t.done ? 'line-through text-zinc-500' : 'text-zinc-100'}">${escapeHtml(t.text)}</span>`;
+          row.className = 'list-row flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-zinc-900 cursor-pointer select-none';
+          row.draggable = true;
+          row.innerHTML = `<span class="text-zinc-600 cursor-grab flex-shrink-0" title="Drag to reorder">⠿</span><input type="checkbox" class="w-5 h-5 accent-purple-500 flex-shrink-0" ${t.done ? 'checked' : ''}><span dir="auto" class="text-sm ${t.done ? 'line-through text-zinc-500' : 'text-zinc-100'}">${escapeHtml(t.text)}</span>`;
           row.querySelector('input').addEventListener('change', () => toggleDone(t.id));
+          row.addEventListener('dragstart', (e) => {
+            listDrag = { id: t.id, zone: key };
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', t.id);
+            row.style.opacity = '0.4';
+          });
+          row.addEventListener('dragend', () => { row.style.opacity = ''; clearListMarks(); });
+          row.addEventListener('dragover', (e) => {
+            if (!listDrag) return;
+            e.preventDefault();
+            e.stopPropagation();
+            clearListMarks();
+            const r = row.getBoundingClientRect();
+            const after = e.clientY > r.top + r.height / 2;
+            row.style.boxShadow = after ? '0 2px 0 0 #a855f7' : '0 -2px 0 0 #a855f7';
+          });
+          row.addEventListener('drop', (e) => {
+            if (!listDrag) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const r = row.getBoundingClientRect();
+            const after = e.clientY > r.top + r.height / 2;
+            // before this row, or before the next row (null = end of section)
+            const target = after ? (tasks[tasks.indexOf(t) + 1]?.id ?? null) : t.id;
+            const d = listDrag; listDrag = null;
+            moveTask(d.id, d.zone, key, target);
+          });
           sec.appendChild(row);
+        });
+        // dropping on the section's empty space appends to its end
+        sec.addEventListener('dragover', (e) => { if (listDrag) e.preventDefault(); });
+        sec.addEventListener('drop', (e) => {
+          if (!listDrag) return;
+          e.preventDefault();
+          const d = listDrag; listDrag = null;
+          moveTask(d.id, d.zone, key);
         });
         body.appendChild(sec);
       });
@@ -1079,7 +1119,7 @@ const tool = tools.find((t) => t.id === 'task-organizer')!;
 
       saveState();
       renderBoard();
-      showToast(`Moved to ${formatZoneName(toZone)}`, '✓');
+      if (fromZone !== toZone) showToast(`Moved to ${formatZoneName(toZone)}`, '✓');
     }
 
     function formatZoneName(key) {
