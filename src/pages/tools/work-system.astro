@@ -1,0 +1,737 @@
+---
+import { tools } from '../../data/tools';
+const tool = tools.find((t) => t.id === 'work')!;
+---
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1c2b4a">
+<title>{tool.title}</title>
+<link rel="icon" type="image/svg+xml" href={`/icons/${tool.iconFile}`}>
+<link rel="manifest" href={`/${tool.manifest}`}>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href={`/icons/${tool.iconFile.replace('.svg', '-192.png')}`}>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+<script is:inline src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script is:inline src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+<style is:inline>
+:root{
+  --ground:#f4f1ea; --paper:#fffdf8; --ink:#1c2b4a; --ink-2:#4a5672; --ink-3:#7b849a;
+  --rule:#e2dccf; --shell:#1c2b4a; --shell-ink:#f4f1ea; --shell-2:#2c3d63;
+  --line:#1c2b4a; --here:#d7262e; --here-soft:#d7262e14; --done:#1b7a43; --done-soft:#1b7a4314;
+  --amber:#f2b705; --amber-ink:#7a5a00; --warn:#b45309; --warn-soft:#f59e0b1f;
+  --radius:14px; --ease:cubic-bezier(.16,1,.3,1);
+  --shadow:0 1px 2px #1c2b4a14, 0 8px 24px -12px #1c2b4a33;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --ground:#0e1422; --paper:#151d30; --ink:#ece8df; --ink-2:#b7bfd2; --ink-3:#8790a6;
+  --rule:#27314a; --shell:#0a1020; --shell-ink:#ece8df; --shell-2:#1c2742;
+  --line:#c8d1e6; --here:#ff4d55; --here-soft:#ff4d551f; --done:#3fbf7a; --done-soft:#3fbf7a1f;
+  --amber:#f2b705; --amber-ink:#f2b705; --warn:#f59e0b; --warn-soft:#f59e0b24;
+  --shadow:0 1px 2px #0006, 0 10px 30px -12px #000a; color-scheme:dark;
+}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--ground)}
+body{font-family:'IBM Plex Sans',system-ui,sans-serif;color:var(--ink);background:var(--ground);font-size:15px;line-height:1.55;min-height:100dvh;-webkit-tap-highlight-color:transparent}
+::selection{background:var(--amber);color:#1c2b4a}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:2.5px solid var(--amber);outline-offset:2px;border-radius:8px}
+.num,.disp{font-family:'Readex Pro',sans-serif;font-variant-numeric:tabular-nums}
+svg.lucide{width:1.15em;height:1.15em;stroke-width:2.2;flex:none}
+
+/* ---------- shell ---------- */
+.shell{background:var(--shell);color:var(--shell-ink);position:relative;z-index:20;padding-top:env(safe-area-inset-top)}
+.shell-in{max-width:1040px;margin:0 auto;padding:14px 20px 16px}
+.shell-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{color:inherit;text-decoration:none;display:flex;align-items:center;gap:10px;font-family:'Readex Pro';font-weight:600;font-size:15px}
+.brand i{width:28px;height:28px;border-radius:50%;background:var(--here);display:grid;place-items:center;color:#fff;font-style:normal}
+.pills{display:flex;gap:6px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:var(--shell-2);font-size:13px;white-space:nowrap}
+.pill b{font-family:'Readex Pro';font-weight:600}
+button.pill{cursor:pointer;transition:background .2s}
+button.pill:hover{background:#3a4d78}
+.pill.warn{background:var(--amber);color:#1c2b4a}
+@media (max-width:400px){.pills{gap:4px}.pill{padding:4px 8px}}
+.tabs-top{display:none;gap:4px;margin-top:12px}
+.tab{display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:10px;color:#c4cbdb;font-weight:500;transition:background .2s,color .2s}
+.tab:hover{color:#fff;background:var(--shell-2)}
+.tab[aria-current=page]{color:#1c2b4a;background:var(--shell-ink)}
+.tabs-bottom{position:fixed;inset-inline:0;bottom:0;z-index:20;background:var(--paper);border-top:1px solid var(--rule);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
+.tabs-bottom .tab{flex-direction:column;gap:2px;font-size:11.5px;padding:9px 0 8px;color:var(--ink-3);border-radius:0;justify-content:center}
+.tabs-bottom .tab svg{width:22px;height:22px}
+.tabs-bottom .tab[aria-current=page]{background:none;color:var(--ink)}
+.tabs-bottom .tab[aria-current=page] svg{color:var(--here)}
+main{max-width:1040px;margin:0 auto;padding:18px 16px 110px}
+@media (min-width:860px){.shell{position:sticky;top:0}.tabs-top{display:flex}.tabs-bottom{display:none}main{padding:24px 20px 60px}}
+
+/* ---------- meter in shell ---------- */
+.meter{margin-top:14px}
+.meter-big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.meter-big .disp{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.meter-big span{color:#c4cbdb;font-size:14px}
+.track{position:relative;height:10px;border-radius:5px;background:var(--shell-2);margin-top:10px}
+.track>.fill{position:absolute;inset-block:0;inset-inline-start:0;border-radius:5px;background:var(--amber);transition:width .6s var(--ease)}
+.track>.mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--shell-ink);opacity:.8}
+.meter-legend{display:flex;justify-content:space-between;margin-top:7px;font-size:12.5px;color:#c4cbdb}
+
+/* ---------- layout ---------- */
+.grid{display:grid;gap:18px}
+@media (min-width:860px){.grid.two{grid-template-columns:1.05fr .95fr;align-items:start}.sticky{position:sticky;top:150px}}
+.panel{background:var(--paper);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.h2{font-family:'Readex Pro';font-size:17px;font-weight:600;display:flex;align-items:center;gap:8px}
+.sub{color:var(--ink-3);font-size:13px}
+.stack>*+*{margin-top:14px}
+
+/* ---------- you are here ---------- */
+.here{position:relative;border:2px solid var(--here);overflow:hidden}
+.here-label{display:inline-flex;align-items:center;gap:6px;color:var(--here);font-weight:600;font-size:13px}
+.here-label .dot{width:9px;height:9px;border-radius:50%;background:var(--here);animation:pulse 1.6s var(--ease) infinite}
+.here-title{font-family:'Readex Pro';font-size:21px;font-weight:600;margin-top:4px;line-height:1.35}
+.clock{font-family:'Readex Pro';font-size:clamp(46px,13vw,64px);font-weight:700;letter-spacing:-.03em;line-height:1.05;margin-top:8px;font-variant-numeric:tabular-nums}
+.seg{position:relative;height:14px;border-radius:7px;background:var(--rule);margin-top:14px;overflow:hidden}
+.seg .zone{position:absolute;inset-block:0;background:repeating-linear-gradient(-45deg,var(--here) 0 3px,transparent 3px 7px);opacity:.35}
+.seg .f{position:absolute;inset-block:0;inset-inline-start:0;background:var(--ink);border-radius:7px;transition:width 1s linear,background .3s}
+.seg.l2 .f{background:var(--warn)} .seg.l3 .f{background:var(--here)}
+.seg .tick{position:absolute;inset-block:0;width:2px;background:var(--paper)}
+.seg-legend{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-2);margin-top:6px}
+.alert{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:12px;margin-top:14px;font-size:14px;line-height:1.5}
+.alert.l1{background:var(--amber);color:#3d2d00}
+.alert.l2{background:var(--warn-soft);color:var(--warn)}
+.alert.l3{background:var(--here-soft);color:var(--here)}
+.alert.fresh{animation:flash 1.2s var(--ease) 3}
+.alert .ack{margin-inline-start:auto;font-weight:600;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.actions{display:flex;gap:8px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;font-weight:600;font-size:15px;transition:transform .15s var(--ease),background .2s,opacity .2s;background:var(--rule);color:var(--ink)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.here-b{background:var(--here);color:#fff}
+.btn.go{background:#1b7a43;color:#fff}
+.btn.ghost{background:transparent;border:1.5px solid var(--rule)}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13.5px;border-radius:10px}
+.actions .btn{flex:1}
+
+/* ---------- the line ---------- */
+.line{position:relative;padding-inline-start:38px}
+.line::before{content:"";position:absolute;inset-inline-start:13px;top:22px;bottom:22px;width:6px;border-radius:3px;background:var(--line)}
+.line.empty::before{display:none}
+.st{position:relative;display:flex;align-items:flex-start;gap:10px;width:100%;text-align:start;padding-block:12px;padding-inline:6px 12px;border-radius:12px;transition:background .2s}
+.st:hover{background:var(--here-soft)}
+.st::before{content:"";position:absolute;inset-inline-start:-34px;top:14px;width:22px;height:22px;border-radius:50%;background:var(--paper);border:5px solid var(--line);box-sizing:border-box;transition:background .3s,border-color .3s,transform .3s var(--ease)}
+.st.done::before{background:var(--done);border-color:var(--done)}
+.st.carried::before{border-style:dashed;border-color:var(--ink-3)}
+.st.cur::before{background:var(--here);border-color:var(--here);transform:scale(1.15);box-shadow:0 0 0 6px var(--here-soft)}
+.st .body{flex:1;min-width:0}
+.st .t{font-weight:600;font-size:15.5px;line-height:1.4;overflow-wrap:anywhere}
+.st.done .t{color:var(--ink-3);text-decoration:line-through;text-decoration-thickness:1.5px}
+.st .m{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--ink-3);font-size:12.5px;margin-top:3px}
+.st .m b{color:var(--ink-2);font-weight:600}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--rule);color:var(--ink-2);white-space:nowrap}
+.tag.here{background:var(--here-soft);color:var(--here)} .tag.done{background:var(--done-soft);color:var(--done)} .tag.warn{background:var(--warn-soft);color:var(--warn)}
+.st .end{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.st .est{font-family:'Readex Pro';font-weight:600;font-size:15px}
+.st .handle{color:var(--ink-3);cursor:grab;padding:6px;margin:-4px;touch-action:none}
+.sortable-ghost{opacity:.35}
+.sortable-chosen{background:var(--paper);box-shadow:var(--shadow)}
+.terminus{position:relative;display:flex;align-items:center;gap:10px;padding:10px 6px;color:var(--ink-3);font-size:13.5px}
+.terminus::before{content:"";position:absolute;inset-inline-start:-36px;width:26px;height:10px;border-radius:5px;background:var(--line)}
+
+/* ---------- composer ---------- */
+.composer input[type=text],.field input{width:100%;min-height:50px;padding:0 14px;border-radius:12px;border:1.5px solid var(--rule);background:var(--ground);font-size:16px;caret-color:var(--here);transition:border-color .2s,background .2s}
+.composer input[type=text]:focus,.field input:focus{outline:none;border-color:var(--ink);background:var(--paper)}
+::placeholder{color:var(--ink-3)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip span{display:inline-flex;align-items:center;min-height:38px;padding:0 13px;border-radius:999px;border:1.5px solid var(--rule);font-family:'Readex Pro';font-weight:500;font-size:14px;cursor:pointer;transition:all .18s var(--ease);user-select:none}
+.chip input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.chip input:focus-visible+span{outline:2.5px solid var(--amber);outline-offset:2px}
+.custom{display:inline-flex;align-items:center;gap:6px;color:var(--ink-3);font-size:13px}
+.custom input{width:74px;min-height:38px;border-radius:999px;border:1.5px solid var(--rule);background:transparent;text-align:center;font-family:'Readex Pro'}
+.row-end{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
+
+.dayswitch{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.dayswitch .chip span{min-height:36px}
+.dayswitch input[type=date]{min-height:36px;border-radius:999px;border:1.5px solid var(--rule);background:transparent;padding:0 10px;font-size:14px}
+.plan-status{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;margin-top:8px}
+.plan-status.under{color:var(--amber-ink)} .plan-status.over{color:var(--warn)} .plan-status.ok{color:var(--done)}
+
+/* ---------- next-day bar ---------- */
+.nextbar{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:16px 18px;border-radius:var(--radius);background:#1b7a43;color:#fff;text-align:start;transition:transform .2s var(--ease)}
+.nextbar:hover{transform:translateY(-1px)}
+.nextbar b{font-family:'Readex Pro';font-size:16px;font-weight:600;display:block}
+.nextbar small{opacity:.88;font-size:13px}
+.linkish{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2);font-weight:500;font-size:14px;padding:8px 4px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--rule)}
+
+/* ---------- rewards ---------- */
+.card-ticket{position:relative;border-radius:var(--radius);background:var(--shell);color:var(--shell-ink);padding:18px 20px;overflow:hidden}
+.card-ticket::after{content:"";position:absolute;inset-inline-end:-30px;top:-30px;width:140px;height:140px;border-radius:50%;border:22px solid var(--here);opacity:.9}
+.card-ticket .bal{font-family:'Readex Pro';font-size:44px;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin-top:4px}
+.card-ticket .meta{display:flex;gap:16px;color:#c4cbdb;font-size:13px;margin-top:8px}
+.fare{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--rule)}
+.fare:last-child{border-bottom:0}
+.fare-zone{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-family:'Readex Pro';font-weight:700;color:#fff;flex:none}
+.fare .body{flex:1;min-width:0}
+.fare .t{font-weight:600}
+.fare .cost{font-family:'Readex Pro';font-weight:600;white-space:nowrap}
+.range{width:100%;accent-color:var(--here);height:28px}
+.ledger{font-size:13.5px}
+.ledger div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--rule)}
+
+/* ---------- history ---------- */
+.week-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.stats{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.dayrow{border-top:1px solid var(--rule)}
+.dayrow summary{list-style:none;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:11px 2px;cursor:pointer}
+.dayrow summary::-webkit-details-marker{display:none}
+.mini{grid-column:1/-1;position:relative;height:6px;border-radius:3px;background:var(--rule);overflow:hidden}
+.mini i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--ink);border-radius:3px}
+.mini.work i{background:var(--done)} .mini.missed i{background:var(--ink-3)}
+.dayrow .tasks{padding:2px 2px 12px;font-size:13.5px}
+.dayrow .tasks div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;color:var(--ink-2)}
+
+/* ---------- settings ---------- */
+.field{display:grid;grid-template-columns:1fr 130px;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.field:last-of-type{border-bottom:0}
+.field label{font-weight:500}
+.field small{display:block;color:var(--ink-3);font-size:12.5px;font-weight:400}
+.field input{min-height:44px;text-align:center;font-family:'Readex Pro'}
+
+/* ---------- sheet + toast ---------- */
+dialog{border:0;padding:0;background:var(--paper);color:var(--ink);width:min(520px,100%);max-height:90dvh;margin:auto auto 0;border-radius:20px 20px 0 0;box-shadow:0 -10px 40px #0004}
+dialog::backdrop{background:#0a1020a6}
+dialog[open]{animation:sheet .38s var(--ease)}
+dialog[open]::backdrop{animation:fade .3s ease}
+@media (min-width:640px){dialog{margin:auto;border-radius:20px}dialog[open]{animation:pop .3s var(--ease)}}
+.sheet{padding:20px 20px calc(20px + env(safe-area-inset-bottom))}
+.sheet-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px}
+.sheet-h h3{font-family:'Readex Pro';font-size:19px;font-weight:600;line-height:1.35}
+.x{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--rule);flex:none}
+.menu{display:grid;gap:4px}
+.menu button{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 12px;border-radius:12px;font-weight:500;text-align:start}
+.menu button:hover{background:var(--ground)}
+.menu button.danger{color:var(--here)}
+.toast{position:fixed;inset-inline:0;bottom:calc(84px + env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none;z-index:50}
+.toast div{background:var(--ink);color:var(--paper);padding:11px 16px;border-radius:12px;font-weight:500;box-shadow:var(--shadow);animation:toast 2.6s var(--ease) both;display:flex;gap:8px;align-items:center}
+@media (min-width:860px){.toast{bottom:28px}}
+.empty-state{text-align:center;padding:26px 10px;color:var(--ink-2)}
+.empty-state .disp{font-size:18px;color:var(--ink);margin-bottom:4px}
+.banner{padding:12px 14px;border-radius:12px;background:var(--here-soft);color:var(--here);font-size:14px;margin-bottom:14px}
+
+@keyframes pulse{0%{box-shadow:0 0 0 0 var(--here)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes flash{0%,100%{filter:none}50%{filter:brightness(1.15) saturate(1.3)}}
+@keyframes sheet{from{transform:translateY(100%)}}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}}
+@keyframes fade{from{opacity:0}}
+@keyframes toast{0%{opacity:0;transform:translateY(10px)}10%,85%{opacity:1;transform:none}100%{opacity:0}}
+::view-transition-old(main),::view-transition-new(main){animation-duration:.32s;animation-timing-function:cubic-bezier(.16,1,.3,1)}
+::view-transition-old(main){animation-name:vt-out}
+::view-transition-new(main){animation-name:vt-in}
+@keyframes vt-out{to{opacity:0;transform:translateX(var(--vt-dir,-16px))}}
+@keyframes vt-in{from{opacity:0;transform:translateX(calc(var(--vt-dir,-16px) * -1))}}
+main{view-transition-name:main}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="shell"><div class="shell-in" id="shell"></div></header>
+<main id="app"></main>
+<nav class="tabs-bottom" id="tabsBottom" aria-label="Navigation"></nav>
+<dialog id="sheet" aria-labelledby="sheetTitle"><div class="sheet" id="sheetBody"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script is:inline>
+/* ===================== DB: local copy in this browser; cloud.js syncs it to the account ===================== */
+const DB = {
+  key: 'work-system-v1', ok: true,
+  load() { try { return JSON.parse(localStorage.getItem(this.key)) || null } catch { this.ok = false; return null } },
+  save(s) { try {
+    const j = JSON.stringify(s);
+    if (localStorage.getItem(this.key) !== j) { localStorage.setItem(this.key, j); localStorage.setItem(this.key + ':at', Date.now()); window.cloud?.changed() }
+    this.ok = true } catch { this.ok = false } }
+};
+
+/* ===================== State ===================== */
+const DEFAULTS = { target:300, threshold:240, overrunPct:20, ppH:10, bonus:20, perLeave:5, leavePer:2 };
+let S = DB.load() || { settings:{...DEFAULTS}, days:{}, tasks:[], entries:[], rewards:[], redemptions:[], seq:1 };
+S.settings = {...DEFAULTS, ...S.settings};
+const save = () => DB.save(S);
+const id = () => S.seq++;
+
+/* ===================== Dates (Cairo) ===================== */
+const TZ = 'Africa/Cairo';
+const today = () => new Date().toLocaleDateString('en-CA', {timeZone:TZ});
+const addDays = (d,n) => { const t=new Date(d+'T00:00:00Z'); t.setUTCDate(t.getUTCDate()+n); return t.toISOString().slice(0,10) };
+const weekStart = d => addDays(d, -((new Date(d+'T00:00:00Z').getUTCDay()+1)%7)); // Saturday
+const fmtDate = (d,o) => new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{timeZone:'UTC',...o});
+const dLabel = d => fmtDate(d,{weekday:'long',day:'numeric',month:'long'});
+const relDay = d => { const t=today(); return d===t?'Today':d===addDays(t,1)?'Tomorrow':d===addDays(t,2)?'Day after':d===addDays(t,-1)?'Yesterday':fmtDate(d,{weekday:'long'}) };
+
+/* ===================== Calculations ===================== */
+const actualMin = t => S.entries.filter(e=>e.taskId===t.id).reduce((a,e)=>a+((e.end?Date.parse(e.end):Date.now())-Date.parse(e.start))/60000,0);
+const limitMin = t => t.est*(1+S.settings.overrunPct/100);
+// The 20% rule: past the limit, only the estimate counts
+const credited = t => { const a=actualMin(t); return a<=limitMin(t)?a:t.est };
+const level = t => { const a=actualMin(t); return a>=limitMin(t)?3:a>=t.est?2:a>=t.est*.9?1:0 };
+const running = () => S.entries.find(e=>!e.end);
+const runningTask = () => { const r=running(); return r && S.tasks.find(t=>t.id===r.taskId) };
+const tasksOf = d => S.tasks.filter(t=>t.date===d).sort((a,b)=>a.sort-b.sort);
+
+function dayStats(d){
+  const ts=tasksOf(d); let plan=0,act=0,cr=0;
+  ts.forEach(t=>{plan+=t.est;act+=actualMin(t);cr+=credited(t)});
+  return {ts,plan,act,cr};
+}
+function dayType(d){
+  const x=S.days[d]; if(x&&x.type) return x.type;
+  if(d===today()) return dayStats(d).cr>=S.settings.threshold?'work':null;
+  return null;
+}
+const dayPoints = d => { const {cr}=dayStats(d), ty=dayType(d); return ty==='leave'?0:Math.round(cr/60*S.settings.ppH)+(ty==='work'?S.settings.bonus:0) };
+function totals(){
+  const dates=new Set([...S.tasks.map(t=>t.date),...Object.keys(S.days)]);
+  let work=0,leave=0,pts=0;
+  dates.forEach(d=>{const ty=dayType(d); if(ty==='work')work++; if(ty==='leave')leave++; pts+=dayPoints(d)});
+  const spent=S.redemptions.reduce((a,r)=>a+r.cost,0), s=S.settings;
+  return {work,leave,pts,spent,bal:pts-spent,leaveBal:Math.floor(work/s.perLeave)*s.leavePer-leave,progress:work%s.perLeave};
+}
+// Lock past days (work/missed) so settings changes don't rewrite history
+function finalize(){
+  const t0=today();
+  new Set(S.tasks.map(t=>t.date)).forEach(d=>{ if(d<t0 && !(S.days[d]&&S.days[d].type))
+    S.days[d]={...(S.days[d]||{}),type:dayStats(d).cr>=S.settings.threshold?'work':'missed'} });
+  save();
+}
+
+/* ===================== Formatting ===================== */
+const fmt = m => { m=Math.max(0,Math.round(m)); return Math.floor(m/60)+':'+String(m%60).padStart(2,'0') };
+const fmtS = m => { const s=Math.max(0,Math.floor(m*60)); return Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0') };
+const dur = m => { m=Math.round(m); const h=Math.floor(m/60), r=m%60; return h&&r?`${h}h ${r}m`:h?`${h}h`:`${r}m` };
+const plural = (n,w) => `${n} ${w}${n===1?'':'s'}`;
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic = n => `<i data-lucide="${n}"></i>`;
+const ZONE = ['#1b7a43','#1b7a43','#2a7f9e','#2a7f9e','#1c2b4a','#1c2b4a','#7a4bb0','#b4531a','#d7262e','#d7262e'];
+const EST = [15,30,45,60,90,120,180];
+
+/* ===================== Shared parts ===================== */
+let view='today', planDate=addDays(today(),1), lastEst=60, freshAlert=null, cloudSt=null, cloudUser=null, conflictRes=null;
+const CLOUD={off:['cloud-off','Sign in to sync'],syncing:['refresh-cw','Syncing'],on:['cloud','Synced'],error:['cloud-off','Sync failed. Tap to retry'],denied:['shield-x','This Google account is not allowed']};
+const VIEWS=[['today','Today','train-front'],['plan','Plan','calendar-plus'],['rewards','Rewards','gift'],['history','History','history'],['settings','Settings','sliders-horizontal']];
+
+function estChips(name, sel){
+  const custom = !EST.includes(sel);
+  return `<div class="chips" role="radiogroup" aria-label="Estimate">
+    ${EST.map(m=>`<label class="chip"><input type="radio" name="${name}" value="${m}" ${m===sel?'checked':''}><span>${dur(m)}</span></label>`).join('')}
+    <label class="custom">or <input type="number" name="${name}Custom" min="5" step="5" inputmode="numeric" placeholder="min" value="${custom?sel:''}" aria-label="Estimate in minutes"></label>
+  </div>`;
+}
+const readEst = (data,name) => +data[name+'Custom'] || +data[name] || 0;
+
+function shellHTML(){
+  const T=totals(), s=S.settings;
+  let meter='';
+  if(view==='today'){
+    const st=dayStats(today()), ty=dayType(today());
+    const max=Math.max(s.target, st.cr)*1.0001;
+    meter=`<div class="meter">
+      <div class="meter-big"><b class="disp" data-live="dayCr">${fmt(st.cr)}</b><span>credited of ${fmt(s.target)} · ${ty==='leave'?'Day off':ty==='work'?'Counts as a work day':'Work day at '+fmt(s.threshold)}</span></div>
+      <div class="track"><div class="fill" data-live="dayFill" style="width:${Math.min(100,st.cr/max*100)}%"></div><div class="mark" style="inset-inline-start:${s.threshold/max*100}%" title="Work-day threshold"></div></div>
+      <div class="meter-legend"><span>${dLabel(today())}</span><span>Planned ${fmt(st.plan)} · Actual <span data-live="dayAct">${fmt(st.act)}</span></span></div>
+    </div>`;
+  }
+  return `<div class="shell-row">
+      <a class="brand" href="/" title="All Tools">${ic('chevron-left')}<i>${ic('map-pin')}</i>Work System</a>
+      <div class="pills">
+        ${cloudSt?`<button class="pill ${cloudSt==='on'||cloudSt==='syncing'?'':'warn'}" data-act="cloud" title="${CLOUD[cloudSt][1]}" aria-label="${CLOUD[cloudSt][1]}">${ic(CLOUD[cloudSt][0])}${cloudSt==='off'?'<b>Sync</b>':''}</button>`:''}
+        <span class="pill" title="Days off balance">${ic('sun')}<b>${T.leaveBal}</b> off · ${T.progress}/${s.perLeave}</span>
+        <span class="pill" title="Points">${ic('ticket')}<b>${T.bal}</b></span>
+      </div>
+    </div>
+    <nav class="tabs-top" aria-label="Navigation">${tabsHTML()}</nav>${meter}`;
+}
+const tabsHTML = () => VIEWS.map(([v,l,i])=>`<button class="tab" data-act="view" data-v="${v}" ${v===view?'aria-current="page"':''}>${ic(i)}<span>${l}</span></button>`).join('');
+
+/* ===================== Today ===================== */
+function segHTML(t){
+  const a=actualMin(t), lim=limitMin(t), max=lim*1.15, lv=level(t);
+  return `<div class="seg l${lv}" data-live="seg" aria-hidden="true">
+    <div class="zone" style="inset-inline-start:${t.est/max*100}%;width:${(lim-t.est)/max*100}%"></div>
+    <div class="f" data-live="segFill" style="width:${Math.min(100,a/max*100)}%"></div>
+    <div class="tick" style="inset-inline-start:${t.est/max*100}%"></div><div class="tick" style="inset-inline-start:${lim/max*100}%"></div>
+  </div>
+  <div class="seg-legend"><span>Estimate ${fmt(t.est)}</span><span>Limit ${fmt(lim)}</span></div>`;
+}
+function alertHTML(t){
+  const lv=level(t), lim=limitMin(t), a=actualMin(t); if(!lv) return '';
+  const msg = lv===3 ? `You're past the limit. Only the estimate (${fmt(t.est)}) counts for this task; extra time is lost. Wrap it up or switch tasks.`
+    : lv===2 ? `You're past the estimate. ${dur(lim-a)} left before extra time stops counting.`
+    : `${dur(t.est-a)} left on the estimate.`;
+  const acked=(t.ack||0)>=lv;
+  return `<div class="alert l${lv} ${!acked&&freshAlert===t.id?'fresh':''}" role="alert">${ic(lv===3?'octagon-alert':lv===2?'triangle-alert':'clock')}<span>${msg}</span>${acked?'':`<button class="ack" data-act="ack" data-id="${t.id}">Got it</button>`}</div>`;
+}
+function stationHTML(t, mode){
+  const a=actualMin(t), c=credited(t), r=S.entries.find(e=>e.taskId===t.id&&!e.end), over=a>limitMin(t);
+  const cls=r?'cur':t.status==='done'?'done':t.status==='carried'?'carried':'';
+  const tags=[r?'<span class="tag here">You are here</span>':'', t.unplanned?'<span class="tag">Unplanned</span>':'', t.carriedFrom?'<span class="tag">Carried over</span>':'', t.status==='carried'?'<span class="tag">Moved on</span>':'', over?'<span class="tag warn">Over limit</span>':''].join('');
+  if(mode==='plan') return `<div class="st ${cls}" data-id="${t.id}" style="min-height:${Math.round(50+t.est*.45)}px">
+      <button class="body" data-act="editTask" data-id="${t.id}" style="text-align:start"><div class="t">${esc(t.title)}</div><div class="m">${tags}</div></button>
+      <div class="end"><span class="est">${dur(t.est)}</span></div>
+      <span class="handle" aria-label="Drag to reorder">${ic('grip-vertical')}</span></div>`;
+  return `<button class="st ${cls}" data-act="taskMenu" data-id="${t.id}">
+    <div class="body"><div class="t">${esc(t.title)}</div>
+      <div class="m"><span>Est <b>${fmt(t.est)}</b></span>${a>0?`<span>Actual <b data-live="act-${t.id}">${fmt(a)}</b></span><span>Credited <b data-live="cr-${t.id}">${fmt(c)}</b></span>`:''}${tags}</div></div>
+    ${ic('chevron-right')}</button>`;
+}
+function vToday(){
+  const d=today(), st=dayStats(d), ty=dayType(d), rt=runningTask(), next=st.ts.find(t=>t.status==='todo');
+  const tomorrow=tasksOf(addDays(d,1));
+  let hero;
+  if(ty==='leave') hero=`<section class="panel empty-state"><div class="disp">Today is a day off</div><p>Enjoy it. You earned it.</p><button class="linkish" data-act="unleave" data-date="${d}">${ic('undo-2')} Cancel day off</button></section>`;
+  else if(rt) hero=`<section class="panel here" aria-live="off">
+      <div class="here-label"><span class="dot"></span>You are here</div>
+      <div class="here-title">${esc(rt.title)}</div>
+      <div class="clock" data-live="clock">${fmtS(actualMin(rt))}</div>
+      ${segHTML(rt)}<div data-live="alert">${alertHTML(rt)}</div>
+      <div class="actions"><button class="btn primary" data-act="stop">${ic('pause')} Pause</button><button class="btn go" data-act="done" data-id="${rt.id}">${ic('check')} Done</button></div>
+    </section>`;
+  else if(next) hero=`<section class="panel">
+      <div class="sub">Next stop</div>
+      <div class="here-title">${esc(next.title)}</div>
+      <div class="clock" style="color:var(--ink-3)">${fmtS(actualMin(next))}</div>
+      <div class="seg-legend"><span>Estimate ${fmt(next.est)}</span><span>Limit ${fmt(limitMin(next))}</span></div>
+      <div class="actions"><button class="btn here-b" data-act="start" data-id="${next.id}">${ic('play')} Start</button></div>
+    </section>`;
+  else if(st.ts.length) hero=`<section class="panel empty-state"><div class="disp">All of today's stops are done</div><p>${fmt(st.cr)} credited. Still have time? Add a task.</p></section>`;
+  else hero=`<section class="panel empty-state"><div class="disp">No line for today</div><p>Add your first task, or plan tomorrow first.</p></section>`;
+
+  return `${DB.ok?'':'<div class="banner">This browser is blocking storage, so your data will be lost when you close the page. Open it in regular Chrome or Safari.</div>'}
+  <div class="grid two">
+    <div class="stack sticky">${hero}
+      <button class="nextbar" data-act="view" data-v="plan" data-plan="${addDays(d,1)}"><span><b>Plan tomorrow's line</b><small>${tomorrow.length?`${plural(tomorrow.length,'stop')} · ${fmt(tomorrow.reduce((a,t)=>a+t.est,0))} of ${fmt(S.settings.target)}`:'No stops yet'}</small></span>${ic('arrow-right')}</button>
+    </div>
+    <section class="panel">
+      <div class="h2" style="margin-bottom:12px">${ic('route')} Today's line</div>
+      <div class="line ${st.ts.length?'':'empty'}">${st.ts.map(t=>stationHTML(t,'today')).join('')}
+        ${st.ts.length?`<div class="terminus">End of line · ${fmt(st.plan)}</div>`:''}</div>
+      <div class="row-end">
+        <button class="btn sm ghost" data-act="addSheet" data-date="${d}">${ic('plus')} ${S.days[d]?.lockedAt?'Unplanned task':'Task'}</button>
+        ${ty!=='leave'?`<button class="linkish" data-act="leave" data-date="${d}">${ic('sun')} Take today off</button>`:''}
+      </div>
+    </section>
+  </div>`;
+}
+
+/* ===================== Plan ===================== */
+function vPlan(){
+  const st=dayStats(planDate), s=S.settings, ty=dayType(planDate), t0=today();
+  const diff=st.plan-s.target;
+  const status = !st.ts.length ? ['under','calendar-plus','Start with the most important task.']
+    : st.plan<s.target*.9 ? ['under','arrow-down',`${dur(-diff)} short of target.`]
+    : st.plan>s.target*1.15 ? ['over','triangle-alert',`${dur(diff)} over target. A packed day pushes you past the limit.`]
+    : ['ok','check','Plan is on target.'];
+  const days=[addDays(t0,1),addDays(t0,2),t0];
+  return `<div class="grid two">
+    <div class="stack sticky">
+      <section class="panel">
+        <div class="dayswitch">${days.map(d=>`<label class="chip"><input type="radio" name="pd" data-act="planDate" value="${d}" ${d===planDate?'checked':''}><span>${relDay(d)}</span></label>`).join('')}
+          <input type="date" value="${planDate}" min="${t0}" data-act="planDate" aria-label="Pick a day"></div>
+        <div class="disp" style="font-size:26px;font-weight:700;margin-top:14px">${dLabel(planDate)}</div>
+        <div class="track" style="background:var(--rule)"><div class="fill" style="width:${Math.min(100,st.plan/Math.max(s.target,st.plan)*100)}%;background:${status[0]==='over'?'var(--warn)':status[0]==='ok'?'var(--done)':'var(--amber)'}"></div></div>
+        <div class="plan-status ${status[0]}">${ic(status[1])}<span><b class="num">${fmt(st.plan)}</b> of ${fmt(s.target)} · ${status[2]}</span></div>
+      </section>
+      ${ty==='leave'?`<section class="panel empty-state"><div class="disp">This is a day off</div><button class="linkish" data-act="unleave" data-date="${planDate}">${ic('undo-2')} Cancel day off</button></section>`:
+      `<form class="panel composer" data-form="addTask" data-date="${planDate}" autocomplete="off">
+        <label class="h2" for="newTitle" style="margin-bottom:10px">${ic('plus')} New stop</label>
+        <input type="text" id="newTitle" name="title" placeholder="What will you work on?" required maxlength="120" enterkeyhint="done">
+        ${estChips('est', lastEst)}
+        <div class="row-end"><span class="sub">Enter adds it and keeps the field open for the next one</span><button class="btn primary">${ic('plus')} Add</button></div>
+      </form>`}
+    </div>
+    <section class="panel">
+      <div class="h2" style="margin-bottom:12px">${ic('route')} ${relDay(planDate)}'s line</div>
+      ${st.ts.length?`<div class="line" id="planLine">${st.ts.map(t=>stationHTML(t,'plan')).join('')}</div><div class="line"><div class="terminus">End of line · ${fmt(st.plan)}</div></div>`
+        :`<div class="empty-state"><div class="disp">The line is empty</div><p>Every task you add becomes a stop, sized by its estimate.</p></div>`}
+      ${ty!=='leave'&&planDate>t0?`<div class="row-end"><span class="sub">Drag ${ic('grip-vertical')} to reorder</span><button class="linkish" data-act="leave" data-date="${planDate}">${ic('sun')} Make it a day off</button></div>`:''}
+    </section>
+  </div>`;
+}
+
+/* ===================== Rewards ===================== */
+function vRewards(){
+  const T=totals(), rs=S.rewards.filter(r=>r.active).sort((a,b)=>a.size-b.size||a.cost-b.cost);
+  return `<div class="grid two">
+    <div class="stack sticky">
+      <section class="card-ticket"><div style="color:#c4cbdb;font-size:13px">Card balance</div><div class="bal">${T.bal} <span style="font-size:18px">pts</span></div>
+        <div class="meta"><span>Earned ${T.pts}</span><span>Spent ${T.spent}</span></div></section>
+      <form class="panel composer" data-form="addReward" autocomplete="off">
+        <div class="h2" style="margin-bottom:10px">${ic('plus')} New reward</div>
+        <input type="text" name="title" placeholder="e.g. A movie at the cinema" required maxlength="80">
+        <div style="margin-top:14px;display:flex;justify-content:space-between"><label for="rsize" class="sub">Size: small → big</label><b class="num" id="rsizeOut">3</b></div>
+        <input class="range" type="range" id="rsize" name="size" min="1" max="10" value="3" data-act="sizeInput">
+        <div class="field" style="border:0;padding-bottom:0"><label>Price in points<small>Suggested: size × 25</small></label><input type="number" name="cost" id="rcost" min="1" value="75" inputmode="numeric"></div>
+        <input type="text" name="note" placeholder="Note (optional)" maxlength="120" style="margin-top:10px">
+        <button class="btn primary block" style="margin-top:12px">${ic('plus')} Add</button>
+      </form>
+    </div>
+    <div class="stack">
+      <section class="panel">
+        <div class="h2" style="margin-bottom:6px">${ic('ticket')} Rewards</div>
+        ${rs.length?rs.map(r=>`<div class="fare">
+          <span class="fare-zone" style="background:${ZONE[r.size-1]}">${r.size}</span>
+          <div class="body"><div class="t">${esc(r.title)}</div>${r.note?`<div class="sub">${esc(r.note)}</div>`:''}</div>
+          <span class="cost">${r.cost}</span>
+          <button class="btn sm ${T.bal>=r.cost?'go':''}" data-act="redeem" data-id="${r.id}" ${T.bal>=r.cost?'':`disabled title="${r.cost-T.bal} more points needed"`}>Redeem</button>
+          <button class="x" data-act="rewardMenu" data-id="${r.id}" aria-label="Options">${ic('ellipsis')}</button>
+        </div>`).join(''):'<div class="empty-state"><div class="disp">No rewards yet</div><p>Add things you\'d like to treat yourself to, from small to big.</p></div>'}
+      </section>
+      <section class="panel"><div class="h2" style="margin-bottom:6px">${ic('receipt')} Recent redemptions</div>
+        <div class="ledger">${[...S.redemptions].reverse().slice(0,20).map(r=>`<div><span>${esc(r.title)}</span><span class="sub num">−${r.cost} · ${fmtDate(r.at.slice(0,10),{day:'numeric',month:'short'})}</span></div>`).join('')||'<p class="sub">Nothing redeemed yet.</p>'}</div></section>
+    </div>
+  </div>`;
+}
+
+/* ===================== History ===================== */
+function vHistory(){
+  const dates=[...new Set([...S.tasks.map(t=>t.date),...Object.keys(S.days)])].filter(d=>d<=today()||S.days[d]?.type==='leave').sort().reverse();
+  if(!dates.length) return '<section class="panel empty-state"><div class="disp">History is empty</div><p>Your first work day will show up here.</p></section>';
+  const weeks={}; dates.forEach(d=>(weeks[weekStart(d)]??=[]).push(d));
+  const typeTag = ty => ty==='work'?'<span class="tag done">Work day</span>':ty==='leave'?'<span class="tag" style="background:#2a7f9e22;color:#2a7f9e">Day off</span>':ty==='missed'?'<span class="tag">Missed</span>':'<span class="tag">In progress</span>';
+  return `<div class="stack">${Object.keys(weeks).sort().reverse().map(w=>{
+    const ds=weeks[w], we=addDays(w,6); let cr=0,wk=0,lv=0,pts=0;
+    ds.forEach(d=>{cr+=dayStats(d).cr;const ty=dayType(d);if(ty==='work')wk++;if(ty==='leave')lv++;pts+=dayPoints(d)});
+    const sp=S.redemptions.filter(r=>r.at.slice(0,10)>=w&&r.at.slice(0,10)<=we).reduce((a,r)=>a+r.cost,0);
+    return `<section class="panel">
+      <div class="week-h"><div class="h2">${fmtDate(w,{day:'numeric',month:'short'})} → ${fmtDate(we,{day:'numeric',month:'short'})}</div><span class="disp" style="font-size:20px">${fmt(cr)}</span></div>
+      <div class="stats"><span class="tag done">${plural(wk,'work day')}</span><span class="tag">${plural(lv,'day')} off</span><span class="tag">+${pts} pts</span>${sp?`<span class="tag">−${sp} pts</span>`:''}</div>
+      <div style="margin-top:10px">${ds.map(d=>{const st=dayStats(d), ty=dayType(d);return `<details class="dayrow">
+        <summary><span>${dLabel(d)} ${typeTag(ty)}</span><span class="num">${fmt(st.cr)}</span>
+          <span class="mini ${ty||''}"><i style="width:${Math.min(100,st.cr/S.settings.target*100)}%"></i></span></summary>
+        <div class="tasks"><div class="sub"><span>Planned ${fmt(st.plan)} · Actual ${fmt(st.act)} · Credited ${fmt(st.cr)}</span></div>
+        ${st.ts.map(t=>`<div><span>${t.status==='done'?'✓ ':''}${esc(t.title)}${t.status==='carried'?' (moved on)':''}${t.unplanned?' (unplanned)':''}${actualMin(t)>limitMin(t)?' <span class="tag warn">Over limit</span>':''}</span><span class="num">${fmt(t.est)} / ${fmt(actualMin(t))} / <b>${fmt(credited(t))}</b></span></div>`).join('')}</div>
+      </details>`}).join('')}</div></section>`}).join('')}</div>`;
+}
+
+/* ===================== Settings ===================== */
+function vSettings(){
+  const s=S.settings, f=(k,l,h)=>`<div class="field"><label for="s-${k}">${l}<small>${h}</small></label><input id="s-${k}" name="${k}" type="number" step="any" inputmode="decimal" value="${s[k]}"></div>`;
+  return `<div class="grid two">
+    <form class="panel" data-form="settings">
+      <div class="h2" style="margin-bottom:6px">${ic('sliders-horizontal')} Rules</div>
+      ${f('target','Daily target','Minutes · 300 = 5 hours')}${f('threshold','Work-day threshold','Minimum credited minutes for a day to count')}${f('overrunPct','Overrun allowance','% over the estimate before extra time stops counting')}
+      ${f('ppH','Points per hour','Per credited hour')}${f('bonus','Work-day bonus','Extra points when a day counts')}${f('perLeave','Work days per cycle','Work days needed to earn days off')}${f('leavePer','Days off per cycle','Days off earned each cycle')}
+      <button class="btn primary block" style="margin-top:14px">${ic('check')} Save</button>
+      <p class="sub" style="margin-top:8px">Changes apply to today and later. Past days are locked.</p>
+    </form>
+    <section class="panel stack">
+      <div class="h2">${ic('hard-drive')} Data</div>
+      <p class="sub">Your data lives in this browser only. Export a backup every few days so you don't lose it.</p>
+      <button class="btn block" data-act="export">${ic('download')} Export backup</button>
+      <label class="btn ghost block" style="cursor:pointer">${ic('upload')} Import backup<input type="file" accept=".json,application/json" data-act="import" hidden></label>
+    </section>
+  </div>`;
+}
+
+/* ===================== Render ===================== */
+const views={today:vToday,plan:vPlan,rewards:vRewards,history:vHistory,settings:vSettings};
+let sortable=null;
+function paintShell(){ document.getElementById('shell').innerHTML=shellHTML(); window.lucide&&lucide.createIcons() }
+function paint(){
+  document.getElementById('shell').innerHTML=shellHTML();
+  document.getElementById('app').innerHTML=views[view]();
+  document.getElementById('tabsBottom').innerHTML=tabsHTML();
+  window.lucide&&lucide.createIcons();
+  sortable&&sortable.destroy(); sortable=null;
+  const pl=document.getElementById('planLine');
+  if(pl&&window.Sortable) sortable=Sortable.create(pl,{handle:'.handle',animation:220,easing:'cubic-bezier(.16,1,.3,1)',onEnd(){
+    [...pl.children].forEach((el,i)=>{const t=T(el.dataset.id); if(t) t.sort=i}); save();
+  }});
+  const rt=runningTask(); document.title = rt ? `${fmtS(actualMin(rt))} · ${rt.title}` : 'Work System';
+}
+function render(nav){
+  if(nav && document.startViewTransition && !matchMedia('(prefers-reduced-motion:reduce)').matches){
+    document.documentElement.style.setProperty('--vt-dir', nav>0?'-16px':'16px');
+    document.startViewTransition(paint);
+  } else paint();
+}
+// Tick every second without repainting the whole page
+let lastLv=null;
+setInterval(()=>{
+  const rt=runningTask(); if(!rt) return;
+  const lv=level(rt);
+  if(lastLv!==null && lv>lastLv){ freshAlert=rt.id; navigator.vibrate&&navigator.vibrate([120,80,120]); lastLv=lv; if(view==='today') return render(); }
+  lastLv=lv;
+  document.title=`${fmtS(actualMin(rt))} · ${rt.title}`;
+  if(view!=='today') return;
+  const $=k=>document.querySelector(`[data-live="${k}"]`), a=actualMin(rt), st=dayStats(today()), s=S.settings;
+  const set=(k,v)=>{const e=$(k); if(e) e.textContent=v};
+  set('clock',fmtS(a)); set('dayCr',fmt(st.cr)); set('dayAct',fmt(st.act)); set('act-'+rt.id,fmt(a)); set('cr-'+rt.id,fmt(credited(rt)));
+  const sf=$('segFill'); if(sf) sf.style.width=Math.min(100,a/(limitMin(rt)*1.15)*100)+'%';
+  const df=$('dayFill'); if(df) df.style.width=Math.min(100,st.cr/Math.max(s.target,st.cr)*100)+'%';
+},1000);
+
+/* ===================== Sheet + toast ===================== */
+const sheet=document.getElementById('sheet');
+let pending=null;
+function openSheet(title, body){
+  document.getElementById('sheetBody').innerHTML=`<div class="sheet-h"><h3 id="sheetTitle">${title}</h3><button class="x" data-act="closeSheet" aria-label="Close">${ic('x')}</button></div>${body}`;
+  window.lucide&&lucide.createIcons(); if(!sheet.open) sheet.showModal();
+  const f=sheet.querySelector('input[type=text],input[type=number]'); f&&setTimeout(()=>f.focus(),60);
+}
+const closeSheet=()=>sheet.open&&sheet.close();
+sheet.addEventListener('click',e=>{ if(e.target===sheet) closeSheet() });
+sheet.addEventListener('close',()=>{ if(conflictRes){ const r=conflictRes; conflictRes=null; r(null) } });
+// Both this device and the account changed since the last sync: let the user pick
+function pickData(local, remote){
+  const n=d=>`${plural(d?.tasks?.length||0,'task')}, ${plural(d?.rewards?.length||0,'reward')}`;
+  return new Promise(res=>{ conflictRes=res;
+    openSheet('Which data should we keep?', `<p style="color:var(--ink-2)">This device and your account both have changes. The one you don't pick gets replaced.</p>
+      <div class="menu" style="margin-top:12px"><button data-act="cloudPick" data-v="cloud">${ic('cloud')} Account data · ${n(remote)}</button><button data-act="cloudPick" data-v="local">${ic('smartphone')} This device · ${n(local)}</button></div>`) });
+}
+function ask(title, msg, okLabel, fn, danger){
+  pending=fn;
+  openSheet(title, `<p style="color:var(--ink-2)">${msg}</p><div class="actions"><button class="btn ghost" data-act="closeSheet">Back</button><button class="btn ${danger?'here-b':'primary'}" data-act="runPending">${okLabel}</button></div>`);
+}
+function toast(msg, icon='check'){
+  const el=document.getElementById('toast'); el.innerHTML=`<div>${ic(icon)}${msg}</div>`; window.lucide&&lucide.createIcons();
+}
+
+/* ===================== Actions ===================== */
+const nowISO=()=>new Date().toISOString();
+const stopRunning=()=>{const r=running(); if(r) r.end=nowISO()};
+const T=i=>S.tasks.find(t=>t.id===+i);
+function startTask(t){
+  stopRunning();
+  S.entries.push({id:id(),taskId:t.id,start:nowISO(),end:null});
+  S.days[t.date]={...(S.days[t.date]||{}),lockedAt:S.days[t.date]?.lockedAt||nowISO()}; // plan is now locked
+  lastLv=level(t);
+}
+function setLeave(d){
+  if(d<today()) return toast("Can't take a day off in the past",'x'), false;
+  if(totals().leaveBal<=0) return toast(`No days off left. Work ${S.settings.perLeave} days first.`,'x'), false;
+  const go=()=>{ if(d===today()) stopRunning(); S.days[d]={...(S.days[d]||{}),type:'leave'}; save(); render(); toast('Day off saved','sun') };
+  ask(`${relDay(d)} off?`, `One day comes out of your balance (${totals().leaveBal}).${dayStats(d).cr>0?" Time already logged that day won't count.":''}`, 'Yes, day off', go);
+  return false;
+}
+function taskForm(t, date){
+  return `<form data-form="${t?'editTask':'addTask'}" data-id="${t?.id||''}" data-date="${date}" class="composer" autocomplete="off">
+    <input type="text" name="title" value="${esc(t?.title||'')}" placeholder="What will you work on?" required maxlength="120">
+    ${estChips('est', t?.est||lastEst)}
+    <div class="actions">${t?`<button type="button" class="btn ghost" data-act="delTask" data-id="${t.id}">${ic('trash-2')} Delete</button>`:''}<button class="btn primary">${ic('check')} ${t?'Save':'Add'}</button></div>
+  </form>`;
+}
+const A={
+  view(e){ const i=VIEWS.findIndex(v=>v[0]===e.dataset.v), j=VIEWS.findIndex(v=>v[0]===view); if(e.dataset.plan) planDate=e.dataset.plan; if(i===j) return false; view=e.dataset.v; render(i>j?1:-1); scrollTo({top:0}); return false },
+  planDate(e){ if(e.value){planDate=e.value} },
+  sizeInput(e){ document.getElementById('rsizeOut').textContent=e.value; document.getElementById('rcost').value=e.value*25; return false },
+  start(e){ startTask(T(e.dataset.id)); closeSheet() },
+  stop(){ stopRunning(); closeSheet(); toast('Timer paused','pause') },
+  done(e){ stopRunning(); const t=T(e.dataset.id); t.status='done'; t.doneAt=nowISO(); closeSheet(); toast(`Done: ${esc(t.title)} · ${fmt(credited(t))} credited`) },
+  ack(e){ const t=T(e.dataset.id); t.ack=level(t); freshAlert=null },
+  closeSheet(){ closeSheet(); return false },
+  cloud(){ const c=window.cloud; if(!c) return false;
+    if(cloudSt==='on'||cloudSt==='syncing') openSheet('Sync', `<p style="color:var(--ink-2)">Signed in as <b>${esc(cloudUser?.email)}</b>. Your data syncs to every device you sign in on.</p><div class="actions"><button class="btn ghost" data-act="cloudOut">${ic('log-out')} Sign out</button></div>`);
+    else c.signIn();
+    return false },
+  cloudOut(){ closeSheet(); window.cloud.signOut(); toast('Signed out. Data stays on this device','log-out'); return false },
+  cloudPick(e){ const r=conflictRes; conflictRes=null; closeSheet(); r&&r(e.dataset.v); return false },
+  runPending(){ closeSheet(); const f=pending; pending=null; f&&f(); return false },
+  addSheet(e){ openSheet(S.days[e.dataset.date]?.lockedAt?'Unplanned task':'New task', taskForm(null,e.dataset.date)); return false },
+  editTask(e){ const t=T(e.dataset.id); openSheet('Edit stop', taskForm(t,t.date)); return false },
+  delTask(e){ const t=T(e.dataset.id); ask('Delete task?', `"${esc(t.title)}" and its logged time will be deleted.`, 'Delete', ()=>{ S.tasks=S.tasks.filter(x=>x.id!==t.id); S.entries=S.entries.filter(x=>x.taskId!==t.id); save(); render(); toast('Deleted','trash-2') }, true); return false },
+  taskMenu(e){
+    const t=T(e.dataset.id), r=S.entries.find(x=>x.taskId===t.id&&!x.end), a=actualMin(t);
+    const todo=t.status==='todo';
+    openSheet(esc(t.title), `<p class="sub" style="margin-top:-8px;margin-bottom:12px">Est ${fmt(t.est)} · Actual ${fmt(a)} · Credited ${fmt(credited(t))}</p><div class="menu">
+      ${todo?(r?`<button data-act="stop">${ic('pause')} Pause timer</button>`:`<button data-act="start" data-id="${t.id}">${ic('play')} Start</button>`):''}
+      ${todo?`<button data-act="done" data-id="${t.id}">${ic('check')} Done</button>`:`<button data-act="reopen" data-id="${t.id}">${ic('rotate-ccw')} Reopen</button>`}
+      <button data-act="timeSheet" data-id="${t.id}">${ic('clock')} Fix time</button>
+      ${todo?`<button data-act="carrySheet" data-id="${t.id}">${ic('corner-down-right')} Move to tomorrow</button>`:''}
+      <button data-act="editTask" data-id="${t.id}">${ic('pencil')} Edit name and estimate</button>
+      <button class="danger" data-act="delTask" data-id="${t.id}">${ic('trash-2')} Delete</button></div>`);
+    return false;
+  },
+  reopen(e){ const t=T(e.dataset.id); if(t.status==='carried'){ S.tasks=S.tasks.filter(x=>x.carriedFrom!==t.id||actualMin(x)>0) } t.status='todo'; t.doneAt=null; closeSheet() },
+  timeSheet(e){ const t=T(e.dataset.id); openSheet('Fix time', `<form data-form="fixTime" data-id="${t.id}"><div class="field" style="border:0"><label>Total actual time<small>In minutes. Replaces all logged time.</small></label><input type="number" name="min" min="0" inputmode="numeric" value="${Math.round(actualMin(t))}" required></div><div class="actions"><button class="btn primary">${ic('check')} Save</button></div></form>`); return false },
+  carrySheet(e){ const t=T(e.dataset.id); openSheet('Move to tomorrow', `<form data-form="carry" data-id="${t.id}"><p class="sub">Today's time stays on today. Estimate what's left.</p>${estChips('est', EST.reduce((b,m)=>Math.abs(m-(t.est-actualMin(t)))<Math.abs(b-(t.est-actualMin(t)))?m:b,30))}<div class="actions"><button class="btn primary">${ic('corner-down-right')} Move</button></div></form>`); return false },
+  leave(e){ return setLeave(e.dataset.date) },
+  unleave(e){ const d=e.dataset.date; if(S.days[d]) S.days[d].type=null; finalize(); toast('Day off cancelled','undo-2') },
+  redeem(e){ const r=S.rewards.find(x=>x.id===+e.dataset.id);
+    ask(`Redeem "${esc(r.title)}"?`, `${r.cost} points come off your ${totals().bal}.`, 'Redeem', ()=>{ S.redemptions.push({id:id(),rewardId:r.id,title:r.title,cost:r.cost,at:nowISO()}); save(); render(); toast(`Enjoy ${esc(r.title)}`,'gift') }); return false },
+  rewardMenu(e){ const r=S.rewards.find(x=>x.id===+e.dataset.id);
+    openSheet(esc(r.title), `<form data-form="editReward" data-id="${r.id}" class="composer"><input type="text" name="title" value="${esc(r.title)}" required>
+      <div class="field"><label>Price</label><input type="number" name="cost" min="1" value="${r.cost}" required></div>
+      <div class="field"><label>Size (1–10)</label><input type="number" name="size" min="1" max="10" value="${r.size}" required></div>
+      <div class="actions"><button type="button" class="btn ghost" data-act="delReward" data-id="${r.id}">${ic('trash-2')} Delete</button><button class="btn primary">${ic('check')} Save</button></div></form>`); return false },
+  delReward(e){ S.rewards.find(r=>r.id===+e.dataset.id).active=0; closeSheet(); toast('Reward removed','trash-2') },
+  export(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'})); a.download=`work-system-${today()}.json`; a.click(); toast('Backup exported','download'); return false },
+  import(e){ const f=e.files[0]; if(!f) return false;
+    f.text().then(x=>{ let d; try{d=JSON.parse(x); if(!Array.isArray(d.tasks)) throw 0}catch{return toast("That file isn't a Work System backup",'x')}
+      ask('Import backup?','This replaces all current data.','Import',()=>{S=d;S.settings={...DEFAULTS,...S.settings};save();render();toast('Imported')},true) }); e.value=''; return false }
+};
+const FORMS={
+  addTask(f,data){
+    const est=readEst(data,'est'); if(!est) return toast('Pick an estimate','x'), false;
+    const d=f.dataset.date; lastEst=est;
+    S.tasks.push({id:id(),date:d,title:data.title.trim(),est,status:'todo',unplanned:!!S.days[d]?.lockedAt,sort:tasksOf(d).length,carriedFrom:null,createdAt:nowISO()});
+    if(sheet.open) closeSheet(); else setTimeout(()=>{const i=document.getElementById('newTitle'); i&&i.focus()},30);
+  },
+  editTask(f,data){ const t=T(f.dataset.id), est=readEst(data,'est'); t.title=data.title.trim(); if(est) t.est=est; closeSheet() },
+  fixTime(f,data){ const t=T(f.dataset.id), m=+data.min; const wasRunning=S.entries.some(x=>x.taskId===t.id&&!x.end);
+    S.entries=S.entries.filter(x=>x.taskId!==t.id); const end=Date.now();
+    S.entries.push({id:id(),taskId:t.id,start:new Date(end-m*60000).toISOString(),end:wasRunning?null:new Date(end).toISOString()});
+    closeSheet(); toast('Time corrected','clock') },
+  carry(f,data){ const t=T(f.dataset.id), est=readEst(data,'est'); if(!est) return false;
+    if(S.entries.some(x=>x.taskId===t.id&&!x.end)) stopRunning();
+    t.status='carried'; const d=addDays(today(),1);
+    S.tasks.push({id:id(),date:d,title:t.title,est,status:'todo',unplanned:!!S.days[d]?.lockedAt,sort:-1,carriedFrom:t.id,createdAt:nowISO()});
+    closeSheet(); toast('Moved to tomorrow','corner-down-right') },
+  addReward(f,data){ const size=Math.min(10,Math.max(1,+data.size||1));
+    S.rewards.push({id:id(),title:data.title.trim(),size,cost:+data.cost||size*25,note:data.note?.trim(),active:1}); toast('Reward added','gift') },
+  editReward(f,data){ const r=S.rewards.find(x=>x.id===+f.dataset.id); r.title=data.title.trim(); r.cost=+data.cost; r.size=Math.min(10,Math.max(1,+data.size)); closeSheet() },
+  settings(f,data){ for(const k in data) if(data[k]!==''&&!isNaN(+data[k])&&+data[k]>=0) S.settings[k]=+data[k]; toast('Settings saved') }
+};
+
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]'); if(!el||el.tagName==='INPUT') return;
+  const fn=A[el.dataset.act]; if(!fn) return;
+  if(fn(el)===false) return; save(); render();
+});
+document.addEventListener('change',e=>{
+  const el=e.target.closest('input[data-act]'); if(!el||el.dataset.act==='sizeInput') return;
+  if(A[el.dataset.act](el)===false) return; save(); render();
+});
+document.addEventListener('input',e=>{
+  if(e.target.name==='est'){const c=e.target.form?.querySelector('[name=estCustom]'); if(c) c.value=''}
+  if(e.target.dataset.act==='sizeInput') A.sizeInput(e.target);
+  if(e.target.name==='estCustom'&&e.target.value){ e.target.closest('form').querySelectorAll('input[name=est]').forEach(r=>r.checked=false) } });
+document.addEventListener('submit',e=>{
+  const f=e.target.closest('[data-form]'); if(!f) return; e.preventDefault();
+  if(FORMS[f.dataset.form](f,Object.fromEntries(new FormData(f)))===false) return; save(); render();
+});
+addEventListener('visibilitychange',()=>{ if(!document.hidden){ finalize(); render() } });
+
+finalize(); lastLv=runningTask()?level(runningTask()):null; render();
+</script>
+<script is:inline type="module">
+import { sync } from '/cloud.js';
+window.cloud = sync({ tool:'work-system', key:DB.key,
+  onApply(d){ S=d; S.settings={...DEFAULTS,...S.settings}; finalize(); lastLv=runningTask()?level(runningTask()):null; render() },
+  onStatus(s,u){ const was=cloudSt; cloudSt=s; cloudUser=u; paintShell();
+    if(s==='denied'&&was!=='denied') toast("That Google account isn't allowed",'shield-x');
+    if(s==='on'&&was==='syncing'&&!sessionStorage.synced){ try{sessionStorage.synced=1}catch{} toast('Synced','cloud') } },
+  onConflict: pickData });
+</script>
+<script is:inline>
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(e => console.warn('[SW]', e)));
+</script>
+</body>
+</html>

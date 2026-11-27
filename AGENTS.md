@@ -48,6 +48,7 @@ small-tools-plus/
 │           ├── sleep-calculator.astro
 │           ├── store-localizer.astro
 │           ├── task-organizer.astro
+│           ├── work-system.astro
 │           └── tithe-forever.astro
 └── dist/                         # Compiled static output deployed to GitHub Pages
 ```
@@ -87,6 +88,7 @@ small-tools-plus/
   4. Tithe Forever (`tithe-forever`)
   5. Sleep Cycle Calculator (`sleep-calculator`)
   6. Task Triage Organizer (`task-organizer`)
+  7. Work System (`work-system`) — syncs via `public/cloud.js` (Firebase Google sign-in + Firestore, one doc per tool at `users/{uid}/tools/{tool}`; Firestore rules allow only the owner's account)
 
 ---
 

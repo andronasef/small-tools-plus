@@ -176,6 +176,26 @@ export const tools: Tool[] = [
     mobile: true,
     manifest: "manifest-organizer.webmanifest",
   },
+  {
+    id: "work",
+    number: "09",
+    title: "Work System",
+    shortTitle: "Work",
+    file: "tools/work-system.html",
+    filename: "work-system.html",
+    category: "Productivity",
+    badge: "Cloud Sync",
+    description:
+      "Daily work line with credited time, earned days off, and point rewards; syncs across devices",
+    keywords:
+      "work system timer daily plan credited time days off rewards points productivity sync",
+    icon: "map-pin",
+    iconFile: "tool-work.svg",
+    accentColor: "#d7262e",
+    bgGradientEnd: "#b91c1c",
+    mobile: true,
+    manifest: "manifest-work.webmanifest",
+  },
 ];
 
 export const categories = [

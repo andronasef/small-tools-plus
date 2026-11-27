@@ -15,7 +15,8 @@ export const GET: APIRoute = async () => {
     './icons/icon-512.png',
     './icons/icon-maskable-512.png',
     './style.css',
-    './tailwind.css'
+    './tailwind.css',
+    './cloud.js'
   ];
 
   for (const tool of tools) {
@@ -156,6 +157,8 @@ async function handleRangeRequest(request) {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
+  // Live Firebase auth/database traffic must never be served from cache
+  if (/firestore\\.googleapis|identitytoolkit|securetoken|firebaseapp\\.com/.test(request.url)) return;
 
   if (request.headers.get('range') || request.url.match(/\\.(mp4|webm|ogg|mp3|wav)($|\\?)/i)) {
     event.respondWith(handleRangeRequest(request));
