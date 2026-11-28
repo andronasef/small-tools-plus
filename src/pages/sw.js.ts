@@ -71,7 +71,8 @@ self.addEventListener('install', (event) => {
       for (const url of PRECACHE_MANIFEST) {
         try {
           const req = new Request(url, {
-            mode: url.startsWith('http') && !url.includes(self.location.hostname) ? 'no-cors' : 'cors'
+            mode: url.startsWith('http') && !url.includes(self.location.hostname) ? 'no-cors' : 'cors',
+            cache: 'reload' // skip the HTTP cache, or a new deploy gets precached with the old files
           });
           const res = await fetch(req);
           if (res) {
@@ -162,6 +163,32 @@ self.addEventListener('fetch', (event) => {
 
   if (request.headers.get('range') || request.url.match(/\\.(mp4|webm|ogg|mp3|wav)($|\\?)/i)) {
     event.respondWith(handleRangeRequest(request));
+    return;
+  }
+
+  // Our own pages and scripts: network first, so a normal reload shows the latest deploy; cache only when offline.
+  // ponytail: no network timeout, add one if flaky connections hang the page
+  if (new URL(request.url).origin === self.location.origin) {
+    event.respondWith(
+      (async () => {
+        try {
+          const netResponse = await fetch(request, { cache: 'no-cache' });
+          if (netResponse && netResponse.status === 200) {
+            const cache = await caches.open(CACHE_NAME);
+            cache.put(request, netResponse.clone()).catch(() => {});
+          }
+          return netResponse;
+        } catch (err) {
+          const cached = (await caches.match(request)) || (await caches.match(request.url.split('?')[0]));
+          if (cached) return cached;
+          if (request.mode === 'navigate') {
+            const fallback = await caches.match('./index.html');
+            if (fallback) return fallback;
+          }
+          throw err;
+        }
+      })()
+    );
     return;
   }
 

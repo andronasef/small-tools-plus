@@ -139,7 +139,8 @@ main{max-width:1040px;margin:0 auto;padding:18px 16px 110px}
 .tag.here{background:var(--here-soft);color:var(--here)} .tag.done{background:var(--done-soft);color:var(--done)} .tag.warn{background:var(--warn-soft);color:var(--warn)}
 .st .end{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .st .est{font-family:'Readex Pro';font-weight:600;font-size:15px}
-.st .handle{color:var(--ink-3);cursor:grab;padding:6px;margin:-4px;touch-action:none}
+.st .handle{color:var(--ink-3);padding:6px;margin:-4px}
+.line[data-sort] .st{cursor:grab}
 .sortable-ghost{opacity:.35}
 .sortable-chosen{background:var(--paper);box-shadow:var(--shadow)}
 .terminus{position:relative;display:flex;align-items:center;gap:10px;padding:10px 6px;color:var(--ink-3);font-size:13.5px}
@@ -207,7 +208,7 @@ main{max-width:1040px;margin:0 auto;padding:18px 16px 110px}
 .field input{min-height:44px;text-align:center;font-family:'Readex Pro'}
 
 /* ---------- sheet + toast ---------- */
-dialog{border:0;padding:0;background:var(--paper);color:var(--ink);width:min(520px,100%);max-height:90dvh;margin:auto auto 0;border-radius:20px 20px 0 0;box-shadow:0 -10px 40px #0004}
+dialog{border:0;padding:0;overflow-y:auto;background:var(--paper);color:var(--ink);width:min(520px,100%);max-height:90dvh;margin:auto auto 0;border-radius:20px 20px 0 0;box-shadow:0 -10px 40px #0004}
 dialog::backdrop{background:#0a1020a6}
 dialog[open]{animation:sheet .38s var(--ease)}
 dialog[open]::backdrop{animation:fade .3s ease}
@@ -256,6 +257,21 @@ const DB = {
     if (localStorage.getItem(this.key) !== j) { localStorage.setItem(this.key, j); localStorage.setItem(this.key + ':at', Date.now()); window.cloud?.changed() }
     this.ok = true } catch { this.ok = false } }
 };
+
+/* Backups: a copy of the data before sync, merge, import or restore replaces it */
+const BK = {
+  key: DB.key + ':backups', max: 30,
+  all() { try { return JSON.parse(localStorage.getItem(this.key)) || [] } catch { return [] } },
+  add(data, why) {
+    const j = typeof data === 'string' ? data : JSON.stringify(data), d = JSON.parse(j || 'null'), list = this.all();
+    if (!d || !(d.tasks?.length || d.rewards?.length || d.redemptions?.length) || list.some(b => b.data === j)) return;
+    list.unshift({ at: new Date().toISOString(), why, data: j }); list.length = Math.min(list.length, this.max);
+    // ponytail: localStorage (~5MB), oldest dropped when full; move to IndexedDB if backups outgrow it
+    while (list.length) { try { localStorage.setItem(this.key, JSON.stringify(list)); return } catch { list.pop() } }
+  }
+};
+// Would replacing a with b lose anything?
+const shrinks = (a, b) => ['tasks','entries','rewards','redemptions'].some(k => (b?.[k]?.length||0) < (a?.[k]?.length||0));
 
 /* ===================== State ===================== */
 const DEFAULTS = { target:300, threshold:240, overrunPct:20, ppH:10, bonus:20, perLeave:5, leavePer:2 };
@@ -369,14 +385,14 @@ function stationHTML(t, mode){
   const a=actualMin(t), c=credited(t), r=S.entries.find(e=>e.taskId===t.id&&!e.end), over=a>limitMin(t);
   const cls=r?'cur':t.status==='done'?'done':t.status==='carried'?'carried':'';
   const tags=[r?'<span class="tag here">You are here</span>':'', t.unplanned?'<span class="tag">Unplanned</span>':'', t.carriedFrom?'<span class="tag">Carried over</span>':'', t.status==='carried'?'<span class="tag">Moved on</span>':'', over?'<span class="tag warn">Over limit</span>':''].join('');
-  if(mode==='plan') return `<div class="st ${cls}" data-id="${t.id}" style="min-height:${Math.round(50+t.est*.45)}px">
-      <button class="body" data-act="editTask" data-id="${t.id}" style="text-align:start"><div class="t">${esc(t.title)}</div><div class="m">${tags}</div></button>
+  if(mode==='plan') return `<div class="st ${cls}" role="button" tabindex="0" data-act="editTask" data-id="${t.id}" style="min-height:${Math.round(50+t.est*.45)}px">
+      <div class="body"><div class="t">${esc(t.title)}</div><div class="m">${tags}</div></div>
       <div class="end"><span class="est">${dur(t.est)}</span></div>
       <span class="handle" aria-label="Drag to reorder">${ic('grip-vertical')}</span></div>`;
   return `<button class="st ${cls}" data-act="taskMenu" data-id="${t.id}">
     <div class="body"><div class="t">${esc(t.title)}</div>
       <div class="m"><span>Est <b>${fmt(t.est)}</b></span>${a>0?`<span>Actual <b data-live="act-${t.id}">${fmt(a)}</b></span><span>Credited <b data-live="cr-${t.id}">${fmt(c)}</b></span>`:''}${tags}</div></div>
-    ${ic('chevron-right')}</button>`;
+    <span class="handle" aria-hidden="true">${ic('grip-vertical')}</span></button>`;
 }
 function meterHTML(){
   const s=S.settings;
@@ -417,7 +433,7 @@ function vToday(){
     </div>
     <section class="panel">
       <div class="h2" style="margin-bottom:12px">${ic('route')} Today's line</div>
-      <div class="line ${st.ts.length?'':'empty'}">${st.ts.map(t=>stationHTML(t,'today')).join('')}
+      <div class="line ${st.ts.length?'':'empty'}" data-sort>${st.ts.map(t=>stationHTML(t,'today')).join('')}
         ${st.ts.length?`<div class="terminus">End of line · ${fmt(st.plan)}</div>`:''}</div>
       <div class="row-end">
         <button class="btn sm ghost" data-act="addSheet" data-date="${d}">${ic('plus')} ${S.days[d]?.lockedAt?'Unplanned task':'Task'}</button>
@@ -455,9 +471,9 @@ function vPlan(){
     </div>
     <section class="panel">
       <div class="h2" style="margin-bottom:12px">${ic('route')} ${relDay(planDate)}'s line</div>
-      ${st.ts.length?`<div class="line" id="planLine">${st.ts.map(t=>stationHTML(t,'plan')).join('')}</div><div class="line"><div class="terminus">End of line · ${fmt(st.plan)}</div></div>`
+      ${st.ts.length?`<div class="line" data-sort>${st.ts.map(t=>stationHTML(t,'plan')).join('')}</div><div class="line"><div class="terminus">End of line · ${fmt(st.plan)}</div></div>`
         :`<div class="empty-state"><div class="disp">The line is empty</div><p>Every task you add becomes a stop, sized by its estimate.</p></div>`}
-      ${ty!=='leave'&&planDate>t0?`<div class="row-end"><span class="sub">Drag ${ic('grip-vertical')} to reorder</span><button class="linkish" data-act="leave" data-date="${planDate}">${ic('sun')} Make it a day off</button></div>`:''}
+      ${ty!=='leave'&&planDate>t0?`<div class="row-end"><span class="sub">Drag a stop to reorder</span><button class="linkish" data-act="leave" data-date="${planDate}">${ic('sun')} Make it a day off</button></div>`:''}
     </section>
   </div>`;
 }
@@ -530,16 +546,22 @@ function vSettings(){
     </form>
     <section class="panel stack">
       <div class="h2">${ic('hard-drive')} Data</div>
-      <p class="sub">Your data lives in this browser only. Export a backup every few days so you don't lose it.</p>
+      <p class="sub">Saved in this browser, and synced to your account when you sign in. You can also export a file.</p>
       <button class="btn block" data-act="export">${ic('download')} Export backup</button>
       <label class="btn ghost block" style="cursor:pointer">${ic('upload')} Import backup<input type="file" accept=".json,application/json" data-act="import" hidden></label>
+    </section>
+    <section class="panel stack">
+      <div class="h2">${ic('archive-restore')} Backups</div>
+      <p class="sub">A copy is saved on this device before sync, merge, import or restore replaces your data. The last ${BK.max} are kept.</p>
+      ${(()=>{const bs=BK.all(); return bs.length?`<div class="menu">${bs.map(b=>{const d=JSON.parse(b.data); return `<button data-act="backupView" data-at="${b.at}">${ic('file-clock')}<span><b>${stamp(b.at)}</b><br><span class="sub">${esc(b.why)} · ${summary(d)}</span></span></button>`}).join('')}</div>`:'<p class="sub">No backups yet.</p>'})()}
+      <button class="btn ghost block" data-act="backupNow">${ic('save')} Back up now</button>
     </section>
   </div>`;
 }
 
 /* ===================== Render ===================== */
 const views={today:vToday,plan:vPlan,rewards:vRewards,history:vHistory,settings:vSettings};
-let sortable=null;
+let sortable=null, dragged=false;
 function paintShell(){ document.getElementById('shell').innerHTML=shellHTML(); window.lucide&&lucide.createIcons() }
 function paint(){
   document.getElementById('shell').innerHTML=shellHTML();
@@ -547,10 +569,11 @@ function paint(){
   document.getElementById('tabsBottom').innerHTML=tabsHTML();
   window.lucide&&lucide.createIcons();
   sortable&&sortable.destroy(); sortable=null;
-  const pl=document.getElementById('planLine');
-  if(pl&&window.Sortable) sortable=Sortable.create(pl,{handle:'.handle',animation:220,easing:'cubic-bezier(.16,1,.3,1)',onEnd(){
-    [...pl.children].forEach((el,i)=>{const t=T(el.dataset.id); if(t) t.sort=i}); save();
-  }});
+  // Drag any stop to reorder (touch: press and hold, so the page still scrolls)
+  const pl=document.querySelector('.line[data-sort]');
+  if(pl&&window.Sortable) sortable=Sortable.create(pl,{draggable:'.st',delay:180,delayOnTouchOnly:true,animation:220,easing:'cubic-bezier(.16,1,.3,1)',
+    onStart(){ dragged=true },
+    onEnd(){ [...pl.querySelectorAll('.st')].forEach((el,i)=>{const t=T(el.dataset.id); if(t) t.sort=i}); save(); setTimeout(()=>{dragged=false; render()},60) }});
   const rt=runningTask(); document.title = rt ? `${fmtS(actualMin(rt))} · ${rt.title}` : 'Work System';
 }
 function render(nav){
@@ -586,14 +609,26 @@ sheet.addEventListener('click',e=>{ if(e.target===sheet) closeSheet() });
 sheet.addEventListener('close',()=>{ if(conflictRes){ const r=conflictRes; conflictRes=null; r(null) } });
 // Both this device and the account changed since the last sync: let the user pick
 function pickData(local, remote){
-  const n=d=>`${plural(d?.tasks?.length||0,'task')}, ${plural(d?.rewards?.length||0,'reward')}`;
+  BK.add(local,'This device, before sync'); BK.add(remote,'Account, before sync');
+  if(!(local.tasks?.length||local.rewards?.length||local.redemptions?.length)) return Promise.resolve('cloud'); // fresh device, nothing to lose
+  const merged=mergeData(local,remote), k=t=>t.createdAt+'|'+t.title;
+  const only=(a,b)=>(a.tasks||[]).filter(t=>!(b.tasks||[]).some(x=>k(x)===k(t))).sort((x,y)=>y.date.localeCompare(x.date));
+  const row=(label,d)=>`<div><span>${label}</span><span class="sub">${summary(d)}</span></div>`;
   return new Promise(res=>{ conflictRes=v=>{
       if(v!=='merge') return res(v);
-      S=mergeData(local,remote); S.settings={...DEFAULTS,...S.settings}; save(); finalize(); render(); res('local'); // merged copy is now local; cloud.js pushes it
+      S=merged; S.settings={...DEFAULTS,...S.settings}; save(); finalize(); render(); res('local'); // merged copy is now local; cloud.js pushes it
     };
-    openSheet('Which data should we keep?', `<p style="color:var(--ink-2)">This device and your account both have changes.</p>
-      <div class="menu" style="margin-top:12px"><button data-act="cloudPick" data-v="merge">${ic('merge')} Merge both · nothing is lost</button><button data-act="cloudPick" data-v="cloud">${ic('cloud')} Account data only · ${n(remote)}</button><button data-act="cloudPick" data-v="local">${ic('smartphone')} This device only · ${n(local)}</button></div>`) });
+    openSheet('Which data should we keep?', `<p style="color:var(--ink-2)">This device and your account both have changes. Both are saved under Settings → Backups first, so you can go back.</p>
+      <div class="ledger" style="margin-top:10px">${row(ic('smartphone')+' This device',local)}${row(ic('cloud')+' Account',remote)}${row(ic('merge')+' <b>After merge</b>',merged)}</div>
+      <details style="margin-top:10px"><summary class="sub" style="cursor:pointer">Tasks only on this device (${only(local,remote).length})</summary>${taskList(only(local,remote))}</details>
+      <details style="margin-top:6px"><summary class="sub" style="cursor:pointer">Tasks only in the account (${only(remote,local).length})</summary>${taskList(only(remote,local))}</details>
+      <div class="menu" style="margin-top:12px"><button data-act="cloudPick" data-v="merge">${ic('merge')} Merge both · ${summary(merged)}</button><button data-act="cloudPick" data-v="cloud">${ic('cloud')} Account data only</button><button data-act="cloudPick" data-v="local">${ic('smartphone')} This device only</button></div>`) });
 }
+const summary = d => `${plural(d?.tasks?.length||0,'task')} · ${plural((d?.rewards||[]).filter(r=>r.active).length,'reward')} · ${plural(d?.redemptions?.length||0,'redemption')}`;
+const taskList = ts => ts.length ? `<div class="ledger">${ts.map(t=>`<div><span>${t.status==='done'?'✓ ':''}${esc(t.title)}</span><span class="sub num">${fmtDate(t.date,{day:'numeric',month:'short'})} · ${dur(t.est)}</span></div>`).join('')}</div>` : '<p class="sub">None</p>';
+const stamp = iso => new Date(iso).toLocaleString('en-GB',{timeZone:TZ,day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const download = (json, name) => { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([json],{type:'application/json'})); a.download=name; a.click() };
+const backupAt = at => BK.all().find(b=>b.at===at);
 // Account data is the base. Items from this device that the account already has (same creation time) are matched;
 // the rest get fresh ids, since each device counts ids on its own.
 function mergeData(local, cloud){
@@ -689,10 +724,23 @@ const A={
       <div class="field"><label>Size (1–10)</label><input type="number" name="size" min="1" max="10" value="${r.size}" required></div>
       <div class="actions"><button type="button" class="btn ghost" data-act="delReward" data-id="${r.id}">${ic('trash-2')} Delete</button><button class="btn primary">${ic('check')} Save</button></div></form>`); return false },
   delReward(e){ S.rewards.find(r=>r.id===+e.dataset.id).active=0; closeSheet(); toast('Reward removed','trash-2') },
-  export(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'})); a.download=`work-system-${today()}.json`; a.click(); toast('Backup exported','download'); return false },
+  export(){ download(JSON.stringify(S,null,1),`work-system-${today()}.json`); toast('Backup exported','download'); return false },
   import(e){ const f=e.files[0]; if(!f) return false;
     f.text().then(x=>{ let d; try{d=JSON.parse(x); if(!Array.isArray(d.tasks)) throw 0}catch{return toast("That file isn't a Work System backup",'x')}
-      ask('Import backup?','This replaces all current data.','Import',()=>{S=d;S.settings={...DEFAULTS,...S.settings};save();render();toast('Imported')},true) }); e.value=''; return false }
+      ask('Import backup?','This replaces all current data. A backup of the current data is saved first.','Import',()=>{BK.add(S,'Before import');S=d;S.settings={...DEFAULTS,...S.settings};save();render();toast('Imported')},true) }); e.value=''; return false },
+  backupNow(){ const n=BK.all().length; BK.add(S,'Manual backup'); render(); toast(BK.all().length>n?'Backup saved':'Already backed up','save'); return false },
+  backupView(e){ const b=backupAt(e.dataset.at); if(!b) return false; const d=JSON.parse(b.data);
+    const byDay={}; (d.tasks||[]).forEach(t=>(byDay[t.date]??=[]).push(t));
+    openSheet(stamp(b.at), `<p class="sub" style="margin-top:-8px">${esc(b.why)} · ${summary(d)}</p>
+      <div class="actions"><button class="btn ghost" data-act="backupDownload" data-at="${b.at}">${ic('download')} Download</button><button class="btn primary" data-act="backupRestore" data-at="${b.at}">${ic('archive-restore')} Restore</button></div>
+      ${Object.keys(byDay).sort().reverse().map(day=>`<div class="h2" style="font-size:14.5px;margin-top:14px">${dLabel(day)}</div>${taskList(byDay[day].sort((x,y)=>x.sort-y.sort))}`).join('')||'<p class="sub" style="margin-top:12px">No tasks.</p>'}
+      ${(d.rewards||[]).filter(r=>r.active).length?`<div class="h2" style="font-size:14.5px;margin-top:14px">Rewards</div><div class="ledger">${d.rewards.filter(r=>r.active).map(r=>`<div><span>${esc(r.title)}</span><span class="sub num">${r.cost} pts</span></div>`).join('')}</div>`:''}`);
+    return false },
+  backupDownload(e){ const b=backupAt(e.dataset.at); b&&download(b.data,`work-system-backup-${b.at.slice(0,16).replace(':','')}.json`); return false },
+  backupRestore(e){ const b=backupAt(e.dataset.at); if(!b) return false;
+    ask('Restore this backup?',`Your data goes back to ${stamp(b.at)} (${summary(JSON.parse(b.data))}). The current data is backed up first.`,'Restore',()=>{
+      BK.add(S,'Before restore'); S=JSON.parse(b.data); S.settings={...DEFAULTS,...S.settings}; save(); finalize(); render(); toast('Backup restored','archive-restore') },true);
+    return false }
 };
 const FORMS={
   addTask(f,data){
@@ -718,10 +766,11 @@ const FORMS={
 };
 
 document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-act]'); if(!el||el.tagName==='INPUT') return;
+  const el=e.target.closest('[data-act]'); if(!el||el.tagName==='INPUT'||dragged) return;
   const fn=A[el.dataset.act]; if(!fn) return;
   if(fn(el)===false) return; save(); render();
 });
+document.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-act]')){ e.preventDefault(); e.target.click() } });
 document.addEventListener('change',e=>{
   const el=e.target.closest('input[data-act]'); if(!el||el.dataset.act==='sizeInput') return;
   if(A[el.dataset.act](el)===false) return; save(); render();
@@ -741,7 +790,7 @@ finalize(); lastLv=runningTask()?level(runningTask()):null; render();
 <script is:inline type="module">
 import { sync } from '/cloud.js';
 window.cloud = sync({ tool:'work-system', key:DB.key,
-  onApply(d){ S=d; S.settings={...DEFAULTS,...S.settings}; finalize(); lastLv=runningTask()?level(runningTask()):null; render() },
+  onApply(d){ if(shrinks(S,d)) BK.add(S,'Before account update'); S=d; S.settings={...DEFAULTS,...S.settings}; finalize(); lastLv=runningTask()?level(runningTask()):null; render() },
   onStatus(s,u){ const was=cloudSt; cloudSt=s; cloudUser=u; paintShell();
     if(s==='denied'&&was!=='denied') toast("That Google account isn't allowed",'shield-x');
     if(s==='on'&&was==='syncing'&&!sessionStorage.synced){ try{sessionStorage.synced=1}catch{} toast('Synced','cloud') } },
