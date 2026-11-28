@@ -73,19 +73,18 @@ button.pill:hover{background:#3a4d78}
 main{max-width:1040px;margin:0 auto;padding:18px 16px 110px}
 @media (min-width:860px){.shell{position:sticky;top:0}.tabs-top{display:flex}.tabs-bottom{display:none}main{padding:24px 20px 60px}}
 
-/* ---------- meter in shell ---------- */
-.meter{margin-top:14px}
+/* ---------- day meter (Today page) ---------- */
 .meter-big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .meter-big .disp{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
-.meter-big span{color:#c4cbdb;font-size:14px}
-.track{position:relative;height:10px;border-radius:5px;background:var(--shell-2);margin-top:10px}
+.meter-big span{color:var(--ink-3);font-size:14px}
+.track{position:relative;height:10px;border-radius:5px;background:var(--rule);margin-top:10px}
 .track>.fill{position:absolute;inset-block:0;inset-inline-start:0;border-radius:5px;background:var(--amber);transition:width .6s var(--ease)}
-.track>.mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--shell-ink);opacity:.8}
-.meter-legend{display:flex;justify-content:space-between;margin-top:7px;font-size:12.5px;color:#c4cbdb}
+.track>.mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.8}
+.meter-legend{display:flex;justify-content:space-between;margin-top:7px;font-size:12.5px;color:var(--ink-3)}
 
 /* ---------- layout ---------- */
 .grid{display:grid;gap:18px}
-@media (min-width:860px){.grid.two{grid-template-columns:1.05fr .95fr;align-items:start}.sticky{position:sticky;top:150px}}
+@media (min-width:860px){.grid.two{grid-template-columns:1.05fr .95fr;align-items:start}.sticky{position:sticky;top:120px}}
 .panel{background:var(--paper);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
 .h2{font-family:'Readex Pro';font-size:17px;font-weight:600;display:flex;align-items:center;gap:8px}
 .sub{color:var(--ink-3);font-size:13px}
@@ -336,16 +335,6 @@ const readEst = (data,name) => +data[name+'Custom'] || +data[name] || 0;
 
 function shellHTML(){
   const T=totals(), s=S.settings;
-  let meter='';
-  if(view==='today'){
-    const st=dayStats(today()), ty=dayType(today());
-    const max=Math.max(s.target, st.cr)*1.0001;
-    meter=`<div class="meter">
-      <div class="meter-big"><b class="disp" data-live="dayCr">${fmt(st.cr)}</b><span>credited of ${fmt(s.target)} · ${ty==='leave'?'Day off':ty==='work'?'Counts as a work day':'Work day at '+fmt(s.threshold)}</span></div>
-      <div class="track"><div class="fill" data-live="dayFill" style="width:${Math.min(100,st.cr/max*100)}%"></div><div class="mark" style="inset-inline-start:${s.threshold/max*100}%" title="Work-day threshold"></div></div>
-      <div class="meter-legend"><span>${dLabel(today())}</span><span>Planned ${fmt(st.plan)} · Actual <span data-live="dayAct">${fmt(st.act)}</span></span></div>
-    </div>`;
-  }
   return `<div class="shell-row">
       <a class="brand" href="/" title="All Tools">${ic('chevron-left')}<i>${ic('briefcase')}</i><span class="brand-name">Work System</span></a>
       <div class="pills">
@@ -354,7 +343,7 @@ function shellHTML(){
         <span class="pill" title="Points">${ic('ticket')}<b>${T.bal}</b></span>
       </div>
     </div>
-    <nav class="tabs-top" aria-label="Navigation">${tabsHTML()}</nav>${meter}`;
+    <nav class="tabs-top" aria-label="Navigation">${tabsHTML()}</nav>`;
 }
 const tabsHTML = () => VIEWS.map(([v,l,i])=>`<button class="tab" data-act="view" data-v="${v}" ${v===view?'aria-current="page"':''}>${ic(i)}<span>${l}</span></button>`).join('');
 
@@ -389,6 +378,16 @@ function stationHTML(t, mode){
       <div class="m"><span>Est <b>${fmt(t.est)}</b></span>${a>0?`<span>Actual <b data-live="act-${t.id}">${fmt(a)}</b></span><span>Credited <b data-live="cr-${t.id}">${fmt(c)}</b></span>`:''}${tags}</div></div>
     ${ic('chevron-right')}</button>`;
 }
+function meterHTML(){
+  const s=S.settings;
+  const st=dayStats(today()), ty=dayType(today());
+  const max=Math.max(s.target, st.cr)*1.0001;
+  return `<section class="panel">
+      <div class="meter-big"><b class="disp" data-live="dayCr">${fmt(st.cr)}</b><span>credited of ${fmt(s.target)} · ${ty==='leave'?'Day off':ty==='work'?'Counts as a work day':'Work day at '+fmt(s.threshold)}</span></div>
+      <div class="track"><div class="fill" data-live="dayFill" style="width:${Math.min(100,st.cr/max*100)}%"></div><div class="mark" style="inset-inline-start:${s.threshold/max*100}%" title="Work-day threshold"></div></div>
+      <div class="meter-legend"><span>${dLabel(today())}</span><span>Planned ${fmt(st.plan)} · Actual <span data-live="dayAct">${fmt(st.act)}</span></span></div>
+    </section>`;
+}
 function vToday(){
   const d=today(), st=dayStats(d), ty=dayType(d), rt=runningTask(), next=st.ts.find(t=>t.status==='todo');
   const tomorrow=tasksOf(addDays(d,1));
@@ -412,7 +411,7 @@ function vToday(){
   else hero=`<section class="panel empty-state"><div class="disp">No line for today</div><p>Add your first task, or plan tomorrow first.</p></section>`;
 
   return `${DB.ok?'':'<div class="banner">This browser is blocking storage, so your data will be lost when you close the page. Open it in regular Chrome or Safari.</div>'}
-  <div class="grid two">
+  <div class="stack">${meterHTML()}<div class="grid two">
     <div class="stack sticky">${hero}
       <button class="nextbar" data-act="view" data-v="plan" data-plan="${addDays(d,1)}"><span><b>Plan tomorrow's line</b><small>${tomorrow.length?`${plural(tomorrow.length,'stop')} · ${fmt(tomorrow.reduce((a,t)=>a+t.est,0))} of ${fmt(S.settings.target)}`:'No stops yet'}</small></span>${ic('arrow-right')}</button>
     </div>
@@ -425,7 +424,7 @@ function vToday(){
         ${ty!=='leave'?`<button class="linkish" data-act="leave" data-date="${d}">${ic('sun')} Take today off</button>`:''}
       </div>
     </section>
-  </div>`;
+  </div></div>`;
 }
 
 /* ===================== Plan ===================== */
