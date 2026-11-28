@@ -189,7 +189,7 @@ export const tools: Tool[] = [
       "Daily work line with credited time, earned days off, and point rewards; syncs across devices",
     keywords:
       "work system timer daily plan credited time days off rewards points productivity sync",
-    icon: "map-pin",
+    icon: "briefcase",
     iconFile: "tool-work.svg",
     accentColor: "#d7262e",
     bgGradientEnd: "#b91c1c",

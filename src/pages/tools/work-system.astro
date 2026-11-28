@@ -53,6 +53,7 @@ svg.lucide{width:1.15em;height:1.15em;stroke-width:2.2;flex:none}
 .shell-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{color:inherit;text-decoration:none;display:flex;align-items:center;gap:10px;font-family:'Readex Pro';font-weight:600;font-size:15px}
 .brand i{width:28px;height:28px;border-radius:50%;background:var(--here);display:grid;place-items:center;color:#fff;font-style:normal}
+@media (max-width:859px){.brand-name{display:none}}
 .pills{display:flex;gap:6px}
 .pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:var(--shell-2);font-size:13px;white-space:nowrap}
 .pill b{font-family:'Readex Pro';font-weight:600}
@@ -233,12 +234,9 @@ dialog[open]::backdrop{animation:fade .3s ease}
 @keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}}
 @keyframes fade{from{opacity:0}}
 @keyframes toast{0%{opacity:0;transform:translateY(10px)}10%,85%{opacity:1;transform:none}100%{opacity:0}}
-::view-transition-old(main),::view-transition-new(main){animation-duration:.32s;animation-timing-function:cubic-bezier(.16,1,.3,1)}
-::view-transition-old(main){animation-name:vt-out}
-::view-transition-new(main){animation-name:vt-in}
-@keyframes vt-out{to{opacity:0;transform:translateX(var(--vt-dir,-16px))}}
-@keyframes vt-in{from{opacity:0;transform:translateX(calc(var(--vt-dir,-16px) * -1))}}
-main{view-transition-name:main}
+main.enter{animation:slide .28s var(--ease)}
+@keyframes slide{from{opacity:0;transform:translateX(var(--dir,24px))}}
+body{overflow-x:clip}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -349,7 +347,7 @@ function shellHTML(){
     </div>`;
   }
   return `<div class="shell-row">
-      <a class="brand" href="/" title="All Tools">${ic('chevron-left')}<i>${ic('map-pin')}</i>Work System</a>
+      <a class="brand" href="/" title="All Tools">${ic('chevron-left')}<i>${ic('briefcase')}</i><span class="brand-name">Work System</span></a>
       <div class="pills">
         ${cloudSt?`<button class="pill ${cloudSt==='on'||cloudSt==='syncing'?'':'warn'}" data-act="cloud" title="${CLOUD[cloudSt][1]}" aria-label="${CLOUD[cloudSt][1]}">${ic(CLOUD[cloudSt][0])}${cloudSt==='off'?'<b>Sync</b>':''}</button>`:''}
         <span class="pill" title="Days off balance">${ic('sun')}<b>${T.leaveBal}</b> off · ${T.progress}/${s.perLeave}</span>
@@ -557,10 +555,8 @@ function paint(){
   const rt=runningTask(); document.title = rt ? `${fmtS(actualMin(rt))} · ${rt.title}` : 'Work System';
 }
 function render(nav){
-  if(nav && document.startViewTransition && !matchMedia('(prefers-reduced-motion:reduce)').matches){
-    document.documentElement.style.setProperty('--vt-dir', nav>0?'-16px':'16px');
-    document.startViewTransition(paint);
-  } else paint();
+  paint();
+  if(nav){ const m=document.getElementById('app'); m.style.setProperty('--dir', nav>0?'24px':'-24px'); m.classList.remove('enter'); void m.offsetWidth; m.classList.add('enter') }
 }
 // Tick every second without repainting the whole page
 let lastLv=null;
@@ -592,9 +588,31 @@ sheet.addEventListener('close',()=>{ if(conflictRes){ const r=conflictRes; confl
 // Both this device and the account changed since the last sync: let the user pick
 function pickData(local, remote){
   const n=d=>`${plural(d?.tasks?.length||0,'task')}, ${plural(d?.rewards?.length||0,'reward')}`;
-  return new Promise(res=>{ conflictRes=res;
-    openSheet('Which data should we keep?', `<p style="color:var(--ink-2)">This device and your account both have changes. The one you don't pick gets replaced.</p>
-      <div class="menu" style="margin-top:12px"><button data-act="cloudPick" data-v="cloud">${ic('cloud')} Account data · ${n(remote)}</button><button data-act="cloudPick" data-v="local">${ic('smartphone')} This device · ${n(local)}</button></div>`) });
+  return new Promise(res=>{ conflictRes=v=>{
+      if(v!=='merge') return res(v);
+      S=mergeData(local,remote); S.settings={...DEFAULTS,...S.settings}; save(); finalize(); render(); res('local'); // merged copy is now local; cloud.js pushes it
+    };
+    openSheet('Which data should we keep?', `<p style="color:var(--ink-2)">This device and your account both have changes.</p>
+      <div class="menu" style="margin-top:12px"><button data-act="cloudPick" data-v="merge">${ic('merge')} Merge both · nothing is lost</button><button data-act="cloudPick" data-v="cloud">${ic('cloud')} Account data only · ${n(remote)}</button><button data-act="cloudPick" data-v="local">${ic('smartphone')} This device only · ${n(local)}</button></div>`) });
+}
+// Account data is the base. Items from this device that the account already has (same creation time) are matched;
+// the rest get fresh ids, since each device counts ids on its own.
+function mergeData(local, cloud){
+  const m=JSON.parse(JSON.stringify(cloud)); let seq=Math.max(cloud.seq||1, local.seq||1);
+  const tMap={}, rMap={};
+  for(const t of local.tasks||[]){ const hit=m.tasks.find(x=>x.createdAt===t.createdAt&&x.title===t.title);
+    if(hit){ tMap[t.id]=hit.id; if(t.status!=='todo'&&hit.status==='todo') Object.assign(hit,{status:t.status,doneAt:t.doneAt}) }
+    else { tMap[t.id]=seq; m.tasks.push({...t,id:seq++}) } }
+  for(const t of m.tasks) if(t.carriedFrom!=null && !cloud.tasks.some(x=>x.id===t.id)) t.carriedFrom=tMap[t.carriedFrom]??null;
+  for(const e of local.entries||[]){ const taskId=tMap[e.taskId], hit=m.entries.find(x=>x.start===e.start&&x.taskId===taskId);
+    if(hit){ if(!hit.end&&e.end) hit.end=e.end } else m.entries.push({...e,id:seq++,taskId}) }
+  m.entries.filter(e=>!e.end).sort((a,b)=>b.start.localeCompare(a.start)).slice(1).forEach(e=>e.end=new Date().toISOString()); // one timer runs at a time
+  for(const r of local.rewards||[]){ const hit=m.rewards.find(x=>x.title.toLowerCase()===r.title.toLowerCase());
+    if(hit){ rMap[r.id]=hit.id; if(r.active&&!hit.active) hit.active=1 } else { rMap[r.id]=seq; m.rewards.push({...r,id:seq++}) } }
+  for(const r of local.redemptions||[]) if(!m.redemptions.some(x=>x.at===r.at)) m.redemptions.push({...r,id:seq++,rewardId:rMap[r.rewardId]});
+  for(const [d,v] of Object.entries(local.days||{})){ const c=m.days[d]||{};
+    m.days[d]={...v,...c,type:c.type||v.type||null,lockedAt:c.lockedAt||v.lockedAt} }
+  m.seq=seq; return m;
 }
 function ask(title, msg, okLabel, fn, danger){
   pending=fn;
