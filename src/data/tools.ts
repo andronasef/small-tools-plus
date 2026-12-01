@@ -196,6 +196,26 @@ export const tools: Tool[] = [
     mobile: true,
     manifest: "manifest-work.webmanifest",
   },
+  {
+    id: "player",
+    number: "10",
+    title: "Resume Player",
+    shortTitle: "Player",
+    file: "tools/player.html",
+    filename: "player.html",
+    category: "Productivity",
+    badge: "Cloud Sync",
+    description:
+      "YouTube and SoundCloud queue that remembers where you stopped and resumes on any device",
+    keywords:
+      "player youtube soundcloud podcast queue resume progress listen watch later sync",
+    icon: "list-video",
+    iconFile: "tool-player.svg",
+    accentColor: "#f97316",
+    bgGradientEnd: "#c2410c",
+    mobile: true,
+    manifest: "manifest-player.webmanifest",
+  },
 ];
 
 export const categories = [

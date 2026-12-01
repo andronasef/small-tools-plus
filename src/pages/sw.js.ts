@@ -160,6 +160,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   // Live Firebase auth/database traffic must never be served from cache
   if (/firestore\\.googleapis|identitytoolkit|securetoken|firebaseapp\\.com/.test(request.url)) return;
+  // Player embeds and title lookups: always live (stale iframe_api / widget scripts break playback)
+  if (/^https:\\/\\/([\\w-]+\\.)?(youtube\\.com|soundcloud\\.com)\\//.test(request.url)) return;
 
   if (request.headers.get('range') || request.url.match(/\\.(mp4|webm|ogg|mp3|wav)($|\\?)/i)) {
     event.respondWith(handleRangeRequest(request));

@@ -1,0 +1,380 @@
+---
+import { tools } from '../../data/tools';
+const tool = tools.find((t) => t.id === 'player')!;
+---
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0c">
+<title>{tool.title}</title>
+<link rel="icon" type="image/svg+xml" href={`/icons/${tool.iconFile}`}>
+<link rel="manifest" href={`/${tool.manifest}`}>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href={`/icons/${tool.iconFile.replace('.svg', '-192.png')}`}>
+<link rel="stylesheet" href="/style.css">
+<script is:inline src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style is:inline>
+:root{--acc:#f97316;--acc-soft:#f973161f;--yt:#ff3b3b;--sc:#ff7a1a;--r:14px;--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--stp-font-sans);background:var(--stp-canvas);color:var(--stp-text-primary);min-height:100dvh;font-size:15px;line-height:1.5;-webkit-tap-highlight-color:transparent;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:8px}
+svg.lucide{width:1.15em;height:1.15em;stroke-width:2.2;flex:none}
+.num{font-family:var(--stp-font-mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px}
+
+header{padding:calc(12px + env(safe-area-inset-top)) 0 8px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:24px;font-weight:700;letter-spacing:-.02em;margin:14px 0 2px}
+.lede{color:var(--stp-text-secondary);font-size:13.5px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--stp-surface);border:1px solid var(--stp-border-subtle);font-size:12.5px;color:var(--stp-text-secondary)}
+.pill.on{color:var(--stp-text-primary)}
+.pill.warn{color:#fbbf24;border-color:#fbbf2455}
+
+/* stage */
+#stage{position:sticky;top:0;z-index:20;background:var(--stp-canvas);padding:10px 0 12px;margin:0 -16px;padding-inline:16px;border-bottom:1px solid var(--stp-border-subtle)}
+#stage[hidden]{display:none}
+.stage-bar{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.stage-bar .t{flex:1;min-width:0;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--stp-text-secondary);flex:none}
+.icon-btn:hover{background:var(--stp-surface-hover);color:var(--stp-text-primary)}
+.frame{border-radius:12px;overflow:hidden;background:#000;box-shadow:var(--stp-shadow-md)}
+.frame.yt{aspect-ratio:16/9}
+.frame iframe,.frame>div{width:100%;height:100%;border:0;display:block}
+.frame.sc{height:166px;background:var(--stp-surface)}
+
+/* list */
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 8px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--stp-text-muted)}
+ul{list-style:none;display:grid;gap:8px}
+.row{display:flex;align-items:center;background:var(--stp-surface);border:1px solid var(--stp-border-subtle);border-radius:var(--r);transition:border-color .2s,background .2s}
+.row.on{border-color:var(--acc);background:linear-gradient(var(--acc-soft),var(--acc-soft)),var(--stp-surface)}
+.row.done{opacity:.6}
+.hit{flex:1;min-width:0;display:flex;gap:12px;align-items:center;padding:10px;text-align:start}
+.thumb{width:88px;aspect-ratio:16/9;border-radius:8px;object-fit:cover;background:var(--stp-surface-elevated);flex:none;display:grid;place-items:center;color:var(--stp-text-muted);overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.meta{flex:1;min-width:0}
+.meta .t{font-weight:600;font-size:14.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sub{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;color:var(--stp-text-secondary);white-space:nowrap;overflow:hidden}
+.src{font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;text-transform:uppercase}
+.src.yt{color:var(--yt);background:#ff3b3b1f}
+.src.sc{color:var(--sc);background:#ff7a1a1f}
+.bar{height:4px;border-radius:4px;background:var(--stp-surface-active);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:4px;transition:width .4s var(--ease)}
+.more{align-self:stretch;width:44px;display:grid;place-items:center;color:var(--stp-text-muted);border-radius:0 var(--r) var(--r) 0}
+.more:hover{color:var(--stp-text-primary)}
+.empty{text-align:center;padding:56px 20px;color:var(--stp-text-secondary)}
+.empty svg.lucide{width:40px;height:40px;color:var(--acc);margin-bottom:12px}
+.empty b{display:block;color:var(--stp-text-primary);font-size:16px;margin-bottom:4px}
+
+/* fab */
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:18px;background:var(--acc);color:#fff;display:grid;place-items:center;box-shadow:0 10px 30px -8px #f97316aa;z-index:30;transition:transform .2s var(--ease)}
+.fab:active{transform:scale(.93)}
+.fab svg.lucide{width:26px;height:26px}
+
+/* sheets */
+dialog{margin:auto auto 0;width:100%;max-width:560px;border:0;border-radius:20px 20px 0 0;background:var(--stp-surface-elevated);color:var(--stp-text-primary);padding:20px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:var(--stp-shadow-lg)}
+dialog[open]{animation:up .35s var(--ease)}
+dialog::backdrop{background:#0009}
+@media (min-width:640px){dialog{margin:auto;border-radius:20px}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+dialog h2{font-size:17px;margin-bottom:4px}
+dialog p{color:var(--stp-text-secondary);font-size:13.5px}
+.field{display:flex;gap:8px;margin-top:14px}
+.field input{flex:1;min-width:0;padding:12px 14px;border-radius:12px;background:var(--stp-canvas);border:1px solid var(--stp-border-default);font-size:16px}
+.field input:focus{outline:none;border-color:var(--acc)}
+.err{color:#f87171;font-size:13px;margin-top:8px;min-height:1.2em}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:11px 16px;border-radius:12px;font-weight:600;font-size:14px}
+.btn.pri{background:var(--acc);color:#fff}
+.btn.ghost{background:var(--stp-surface-hover)}
+.menu{display:grid;gap:4px;margin-top:12px}
+.menu button,.menu a{display:flex;align-items:center;gap:12px;padding:13px 12px;border-radius:12px;text-align:start;color:inherit;text-decoration:none;font-size:15px}
+.menu button:hover,.menu a:hover{background:var(--stp-surface-hover)}
+.menu .danger{color:#f87171}
+
+.toast{position:fixed;inset-inline:0;bottom:calc(92px + env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none;z-index:50}
+.toast div{pointer-events:auto;background:var(--stp-text-primary);color:var(--stp-canvas);padding:10px 14px;border-radius:12px;font-weight:500;font-size:14px;display:flex;gap:10px;align-items:center;box-shadow:var(--stp-shadow-lg);animation:toast 3.2s var(--ease) both}
+.toast button{color:var(--acc);font-weight:700}
+@keyframes toast{0%{opacity:0;transform:translateY(10px)}8%,88%{opacity:1;transform:none}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="top">
+      <a href="/" class="stp-nav-back">← All Tools</a>
+      <button id="syncBtn" class="pill" hidden></button>
+    </div>
+    <h1>Resume Player</h1>
+    <p class="lede">Pick up YouTube and SoundCloud right where you stopped, on any device.</p>
+  </header>
+
+  <section id="stage" hidden aria-label="Now playing">
+    <div class="stage-bar">
+      <div class="t" id="stageTitle"></div>
+      <button class="icon-btn" id="closeBtn" aria-label="Close player"><i data-lucide="x"></i></button>
+    </div>
+    <div class="frame" id="frame"></div>
+  </section>
+
+  <main id="list"></main>
+</div>
+
+<button class="fab" id="fab" aria-label="Add a link"><i data-lucide="plus"></i></button>
+
+<dialog id="addDlg">
+  <form method="dialog" id="addForm">
+    <h2>Add to your list</h2>
+    <p>Paste a YouTube or SoundCloud link.</p>
+    <div class="field">
+      <input id="urlIn" type="url" inputmode="url" placeholder="https://youtu.be/…" autocomplete="off" required>
+      <button type="button" class="btn ghost" id="pasteBtn"><i data-lucide="clipboard-paste"></i>Paste</button>
+    </div>
+    <div class="err" id="addErr" role="alert"></div>
+    <div class="actions">
+      <button type="button" class="btn ghost" data-close>Cancel</button>
+      <button class="btn pri" value="add"><i data-lucide="plus"></i>Add</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="menuDlg"><div id="menuBody"></div></dialog>
+<div class="toast" id="toast" aria-live="polite"></div>
+
+<script is:inline>
+/* ===== state: localStorage is the source; cloud.js mirrors it to users/{uid}/tools/player ===== */
+const KEY = 'player-v1';
+const blank = () => ({ items: [], gone: {} });
+const norm = d => ({ items: Array.isArray(d?.items) ? d.items : [], gone: d?.gone || {} });
+let S; try { S = norm(JSON.parse(localStorage.getItem(KEY))) } catch { S = blank() }
+function save() {
+  const j = JSON.stringify(S);
+  if (localStorage.getItem(KEY) === j) return;
+  try { localStorage.setItem(KEY, j); localStorage.setItem(KEY + ':at', Date.now()) } catch {}
+  window.cloud?.changed();
+}
+const find = id => S.items.find(i => i.id === id);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ic = n => `<i data-lucide="${n}"></i>`;
+const icons = () => window.lucide?.createIcons();
+function fmt(s) {
+  s = Math.max(0, Math.floor(s || 0));
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`;
+}
+function toast(msg, undo) {
+  const t = $('#toast'); t.innerHTML = `<div>${esc(msg)}${undo ? '<button>Undo</button>' : ''}</div>`;
+  if (undo) t.querySelector('button').onclick = () => { undo(); t.innerHTML = '' };
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.innerHTML = '', 3300);
+}
+
+/* ===== links ===== */
+function parseT(t) { // "90", "1h2m3s", "2m10s"
+  if (!t) return 0; if (/^\d+$/.test(t)) return +t;
+  const m = t.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/); return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0;
+}
+function parse(raw) {
+  let u; try { u = new URL(raw.trim()) } catch { return null }
+  const h = u.hostname.replace(/^(www|m|music)\./, '');
+  if (h === 'youtu.be' || h === 'youtube.com' || h === 'youtube-nocookie.com') {
+    const id = h === 'youtu.be' ? u.pathname.slice(1, 12) : u.searchParams.get('v') || (u.pathname.match(/\/(?:shorts|live|embed)\/([\w-]{11})/) || [])[1];
+    if (!/^[\w-]{11}$/.test(id || '')) return null;
+    return { id: 'yt:' + id, src: 'yt', vid: id, url: 'https://www.youtube.com/watch?v=' + id, pos: parseT(u.searchParams.get('t')) };
+  }
+  if (h === 'soundcloud.com' || h === 'on.soundcloud.com') {
+    if (u.pathname.split('/').filter(Boolean).length < (h === 'on.soundcloud.com' ? 1 : 2)) return null;
+    const url = `https://${h}${u.pathname.replace(/\/$/, '')}`;
+    return { id: 'sc:' + url.toLowerCase(), src: 'sc', url, pos: 0 };
+  }
+  return null;
+}
+const oembed = it => (it.src === 'yt' ? 'https://www.youtube.com/oembed?format=json&url=' : 'https://soundcloud.com/oembed?format=json&url=') + encodeURIComponent(it.url);
+const openUrl = it => it.src === 'yt' ? `https://youtu.be/${it.vid}?t=${Math.floor(it.pos)}` : `${it.url}#t=${fmt(it.pos)}`;
+const isDone = it => it.done || (it.dur > 0 && it.pos >= it.dur - 5);
+
+async function add(raw) {
+  const p = parse(raw);
+  if (!p) return 'Only YouTube and SoundCloud links work here.';
+  if (find(p.id)) { play(p.id); return }
+  const it = { ...p, title: p.src === 'yt' ? 'YouTube video' : 'SoundCloud track', thumb: p.vid ? `https://i.ytimg.com/vi/${p.vid}/mqdefault.jpg` : '', dur: 0, done: false, added: Date.now(), last: 0, upd: Date.now() };
+  delete S.gone[it.id];
+  S.items.push(it); save(); render(); toast('Added to your list');
+  try { // titles are cosmetic; the player fills them in too if this fails
+    const r = await (await fetch(oembed(it))).json(), cur = find(it.id);
+    if (cur && r.title) { cur.title = r.title; if (r.thumbnail_url && it.src === 'sc') cur.thumb = r.thumbnail_url; cur.upd = Date.now(); save(); render() }
+  } catch {}
+}
+
+/* ===== list ===== */
+function row(it) {
+  const pct = it.dur ? Math.min(100, it.pos / it.dur * 100) : 0, done = isDone(it);
+  const sub = done ? 'Finished' : it.dur ? `<span class="num">${fmt(it.pos)} / ${fmt(it.dur)}</span> · ${fmt(it.dur - it.pos)} left` : it.pos ? `<span class="num">at ${fmt(it.pos)}</span>` : 'Not started';
+  return `<li class="row${it.id === cur ? ' on' : ''}${done ? ' done' : ''}" data-id="${esc(it.id)}">
+    <button class="hit" data-act="play">
+      <span class="thumb">${it.thumb ? `<img src="${esc(it.thumb)}" alt="" loading="lazy">` : ic(it.src === 'yt' ? 'video' : 'audio-lines')}</span>
+      <span class="meta"><span class="t">${esc(it.title)}</span>
+        <span class="sub"><span class="src ${it.src}">${it.src === 'yt' ? 'YouTube' : 'SoundCloud'}</span>${sub}</span>
+        <span class="bar"><i style="width:${done ? 100 : pct}%"></i></span></span>
+    </button>
+    <button class="more" data-act="menu" aria-label="Options for ${esc(it.title)}">${ic('ellipsis-vertical')}</button>
+  </li>`;
+}
+function render() {
+  const by = (a, b) => (b.last || b.added) - (a.last || a.added);
+  const open = S.items.filter(i => !isDone(i)).sort(by), done = S.items.filter(isDone).sort(by);
+  $('#list').innerHTML = !S.items.length
+    ? `<div class="empty">${ic('list-video')}<b>Nothing here yet</b>Tap + and paste a YouTube or SoundCloud link.</div>`
+    : `${open.length ? `<div class="sec"><span>Listening</span><span>${open.length}</span></div><ul>${open.map(row).join('')}</ul>` : ''}
+       ${done.length ? `<div class="sec"><span>Finished</span><span>${done.length}</span></div><ul>${done.map(row).join('')}</ul>` : ''}`;
+  const it = cur && find(cur); if (it) $('#stageTitle').textContent = it.title;
+  icons();
+}
+
+/* ===== player ===== */
+let cur = null, player = null, tick = null;
+const scripts = {};
+const load = src => scripts[src] ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s) });
+const ytReady = () => window.YT?.Player ? Promise.resolve() : new Promise(ok => { const prev = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { prev?.(); ok() }; load('https://www.youtube.com/iframe_api') });
+
+// player = { get(): Promise<{pos,dur}>, destroy() }
+async function saveProgress() {
+  const it = cur && find(cur); if (!it || !player) return;
+  try {
+    const { pos, dur } = await player.get();
+    if (dur > 0) it.dur = dur;
+    if (pos >= 0) it.pos = pos;
+    it.last = it.upd = Date.now(); save(); render();
+  } catch {}
+}
+const startTick = () => { clearInterval(tick); tick = setInterval(saveProgress, 5000) };
+const stopTick = () => { clearInterval(tick); tick = null; saveProgress() };
+function finished() { const it = find(cur); if (it) { clearInterval(tick); tick = null; it.done = true; it.pos = it.dur; it.upd = Date.now(); save(); render() } }
+function fill(title, thumb) { const it = find(cur); if (it && title && /^(YouTube video|SoundCloud track)$/.test(it.title)) { it.title = title; if (thumb && !it.thumb) it.thumb = thumb; it.upd = Date.now(); save(); render() } }
+
+async function close() {
+  if (player) { await saveProgress(); player.destroy() }
+  clearInterval(tick); tick = null; player = null; cur = null;
+  $('#frame').innerHTML = ''; $('#stage').hidden = true; render();
+}
+async function play(id) {
+  const it = find(id); if (!it) return;
+  if (cur) await close();
+  if (isDone(it)) { it.done = false; it.pos = 0 }
+  const start = Math.floor(it.pos || 0);
+  cur = id; it.last = it.upd = Date.now(); save();
+  const frame = $('#frame'); frame.className = 'frame ' + it.src;
+  $('#stage').hidden = false; render(); scrollTo({ top: 0, behavior: 'smooth' });
+
+  if (it.src === 'yt') {
+    frame.innerHTML = '<div id="ytp"></div>';
+    await ytReady(); if (cur !== id) return;
+    const yt = new YT.Player('ytp', {
+      videoId: it.vid, playerVars: { start, autoplay: 1, playsinline: 1, rel: 0 },
+      events: {
+        onReady: e => { e.target.playVideo(); fill(e.target.getVideoData?.().title) },
+        onStateChange: e => e.data === 1 ? startTick() : e.data === 2 ? stopTick() : e.data === 0 && finished(),
+      },
+    });
+    player = { get: async () => ({ pos: yt.getCurrentTime(), dur: yt.getDuration() }), destroy: () => yt.destroy() };
+  } else {
+    frame.innerHTML = `<iframe allow="autoplay" title="SoundCloud player" src="https://w.soundcloud.com/player/?url=${encodeURIComponent(it.url)}&auto_play=true&visual=false&show_comments=false&show_reposts=false&color=%23f97316"></iframe>`;
+    await load('https://w.soundcloud.com/player/api.js'); if (cur !== id) return;
+    const w = SC.Widget(frame.firstChild), E = SC.Widget.Events; let seeked = !start;
+    // ponytail: SC ignores seekTo before playback starts, so seek on the first PLAY event
+    w.bind(E.READY, () => { w.play(); w.getCurrentSound(s => fill(s?.title, s?.artwork_url)) });
+    w.bind(E.PLAY, () => { if (!seeked) { seeked = true; w.seekTo(start * 1000) } startTick() });
+    w.bind(E.PAUSE, stopTick);
+    w.bind(E.FINISH, finished);
+    const ask = f => new Promise(ok => w[f](ok));
+    player = { get: async () => ({ pos: seeked ? (await ask('getPosition')) / 1000 : start, dur: (await ask('getDuration')) / 1000 }), destroy: () => w.unbind(E.PLAY) };
+  }
+}
+
+/* ===== menu ===== */
+function menu(id) {
+  const it = find(id), done = isDone(it), site = it.src === 'yt' ? 'YouTube' : 'SoundCloud';
+  $('#menuBody').innerHTML = `<h2>${esc(it.title)}</h2><p>${done ? 'Finished' : it.dur ? `${fmt(it.pos)} of ${fmt(it.dur)}` : 'Not started'}</p>
+    <div class="menu">
+      <button data-m="play">${ic('play')} ${it.pos && !done ? 'Resume' : 'Play'}</button>
+      <button data-m="restart">${ic('rotate-ccw')} Start over</button>
+      <button data-m="done">${ic(done ? 'circle-dashed' : 'circle-check')} ${done ? 'Mark as unfinished' : 'Mark as finished'}</button>
+      <a href="${esc(openUrl(it))}" target="_blank" rel="noopener">${ic('external-link')} Open in ${site}</a>
+      <button data-m="del" class="danger">${ic('trash-2')} Remove</button>
+    </div>`;
+  $('#menuBody').onclick = e => {
+    const m = e.target.closest('[data-m],a')?.dataset.m; if (e.target.closest('a')) return $('#menuDlg').close();
+    if (!m) return; $('#menuDlg').close();
+    if (m === 'play') return play(id);
+    if (m === 'restart') { it.pos = 0; it.done = false; it.upd = Date.now(); save(); return play(id) }
+    if (m === 'done') { it.done = !done; if (!it.done && it.pos >= it.dur - 5) it.pos = 0; it.upd = Date.now(); save(); return render() }
+    if (m === 'del') {
+      if (cur === id) close();
+      S.items = S.items.filter(x => x !== it); S.gone[id] = Date.now(); save(); render();
+      toast('Removed', () => { delete S.gone[id]; it.upd = Date.now(); S.items.push(it); save(); render() });
+    }
+  };
+  $('#menuDlg').showModal(); icons();
+}
+
+/* ===== wiring ===== */
+$('#list').onclick = e => {
+  const b = e.target.closest('[data-act]'), id = b?.closest('.row')?.dataset.id; if (!id) return;
+  b.dataset.act === 'play' ? play(id) : menu(id);
+};
+$('#closeBtn').onclick = close;
+$('#fab').onclick = () => { $('#urlIn').value = ''; $('#addErr').textContent = ''; $('#addDlg').showModal() };
+$('#pasteBtn').onclick = async () => { try { $('#urlIn').value = (await navigator.clipboard.readText()).trim() } catch { $('#urlIn').focus() } };
+$('#addForm').onsubmit = async e => {
+  e.preventDefault();
+  const err = await add($('#urlIn').value);
+  if (err) { $('#addErr').textContent = err; return }
+  $('#addDlg').close();
+};
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close() }));
+addEventListener('visibilitychange', () => document.hidden && saveProgress());
+addEventListener('pagehide', saveProgress);
+
+/* ===== sync glue (used by the module below) ===== */
+function merge(a, b) { // union by id, newest edit wins, removals win if newer than the edit
+  const gone = { ...a.gone }; for (const [k, t] of Object.entries(b.gone)) gone[k] = Math.max(gone[k] || 0, t);
+  const m = new Map(); for (const it of [...a.items, ...b.items]) if (!m.has(it.id) || it.upd > m.get(it.id).upd) m.set(it.id, it);
+  return { items: [...m.values()].filter(it => !(gone[it.id] > it.upd)), gone };
+}
+let cloudSt = null, cloudUser = null;
+const CLOUD = { off: ['cloud-off', 'Sync'], syncing: ['refresh-cw', 'Syncing'], on: ['cloud', 'Synced'], error: ['cloud-off', 'Retry sync'], denied: ['shield-x', 'Not allowed'] };
+function paintSync() {
+  const b = $('#syncBtn'); if (!cloudSt) return;
+  b.hidden = false; b.className = 'pill ' + (cloudSt === 'on' ? 'on' : cloudSt === 'syncing' ? '' : cloudSt === 'off' ? '' : 'warn');
+  b.innerHTML = ic(CLOUD[cloudSt][0]) + CLOUD[cloudSt][1]; icons();
+}
+$('#syncBtn').onclick = () => {
+  if (cloudSt !== 'on' && cloudSt !== 'syncing') return window.cloud?.signIn();
+  $('#menuBody').innerHTML = `<h2>Sync</h2><p>Signed in as <b>${esc(cloudUser?.email)}</b>. Your list and positions follow you to every device you sign in on.</p><div class="menu"><button data-m="out">${ic('log-out')} Sign out</button></div>`;
+  $('#menuBody').onclick = e => { if (e.target.closest('[data-m]')) { $('#menuDlg').close(); window.cloud.signOut(); toast('Signed out. Your list stays on this device') } };
+  $('#menuDlg').showModal(); icons();
+};
+
+render();
+</script>
+<script is:inline type="module">
+import { sync } from '/cloud.js';
+window.cloud = sync({ tool: 'player', key: KEY,
+  onApply(d) { S = norm(d); render() },
+  onStatus(s, u) { const was = cloudSt; cloudSt = s; cloudUser = u; paintSync();
+    if (s === 'denied' && was !== 'denied') toast("That Google account isn't allowed") },
+  // ponytail: both sides changed while apart, so merge them instead of asking
+  onConflict(local, remote) { S = merge(norm(local), norm(remote)); save(); render(); return Promise.resolve('local') },
+});
+</script>
+<script is:inline>
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(e => console.warn('[SW]', e)));
+</script>
+</body>
+</html>
