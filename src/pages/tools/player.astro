@@ -50,20 +50,36 @@ h1{font-size:24px;font-weight:700;letter-spacing:-.02em;margin:14px 0 2px}
 
 /* list */
 .sec{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 8px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--stp-text-muted)}
-ul{list-style:none;display:grid;gap:8px}
-.row{display:flex;align-items:center;background:var(--stp-surface);border:1px solid var(--stp-border-subtle);border-radius:var(--r);transition:border-color .2s,background .2s}
+ul{list-style:none;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.row{min-width:0;display:flex;align-items:center;background:var(--stp-surface);border:1px solid var(--stp-border-subtle);border-radius:var(--r);transition:border-color .2s,background .2s}
 .row.on{border-color:var(--acc);background:linear-gradient(var(--acc-soft),var(--acc-soft)),var(--stp-surface)}
 .row.done{opacity:.6}
 .hit{flex:1;min-width:0;display:flex;gap:12px;align-items:center;padding:10px;text-align:start}
 .thumb{width:88px;aspect-ratio:16/9;border-radius:8px;object-fit:cover;background:var(--stp-surface-elevated);flex:none;display:grid;place-items:center;color:var(--stp-text-muted);overflow:hidden}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.meta{flex:1;min-width:0}
-.meta .t{font-weight:600;font-size:14.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.sub{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;color:var(--stp-text-secondary);white-space:nowrap;overflow:hidden}
-.src{font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;text-transform:uppercase}
+.meta{flex:1;min-width:0;display:block}
+.meta .t{overflow-wrap:anywhere;font-weight:600;font-size:14.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sub{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;color:var(--stp-text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{min-width:0;overflow:hidden;text-overflow:ellipsis}
+
+/* tabs + history filters */
+.tabs{display:flex;gap:4px;padding:4px;margin-top:16px;background:var(--stp-surface);border:1px solid var(--stp-border-subtle);border-radius:12px}
+.tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px;border-radius:9px;font-weight:600;font-size:14px;color:var(--stp-text-secondary)}
+.tabs button[aria-current]{background:var(--stp-surface-active);color:var(--stp-text-primary)}
+.tabs .n{font-family:var(--stp-font-mono);font-size:11.5px;color:var(--stp-text-muted)}
+#filters{margin-top:12px;display:grid;gap:8px}
+#filters[hidden]{display:none}
+.search{display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:12px;background:var(--stp-surface);border:1px solid var(--stp-border-subtle);color:var(--stp-text-muted)}
+.search:focus-within{border-color:var(--acc)}
+.search input{flex:1;min-width:0;padding:11px 0;background:none;border:0;outline:none;font-size:16px;color:var(--stp-text-primary)}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.chips button{flex:none;padding:6px 12px;border-radius:999px;font-size:13px;border:1px solid var(--stp-border-subtle);color:var(--stp-text-secondary)}
+.chips button[aria-pressed=true]{background:var(--acc-soft);border-color:var(--acc);color:var(--stp-text-primary)}
+.chips .sep{flex:none;width:1px;background:var(--stp-border-subtle);margin:4px 2px}
+.src{flex:none;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:5px;text-transform:uppercase}
 .src.yt{color:var(--yt);background:#ff3b3b1f}
 .src.sc{color:var(--sc);background:#ff7a1a1f}
-.bar{height:4px;border-radius:4px;background:var(--stp-surface-active);margin-top:8px;overflow:hidden}
+.bar{display:block;height:4px;border-radius:4px;background:var(--stp-surface-active);margin-top:8px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--acc);border-radius:4px;transition:width .4s var(--ease)}
 .more{align-self:stretch;width:44px;display:grid;place-items:center;color:var(--stp-text-muted);border-radius:0 var(--r) var(--r) 0}
 .more:hover{color:var(--stp-text-primary)}
@@ -113,6 +129,22 @@ dialog p{color:var(--stp-text-secondary);font-size:13.5px}
     </div>
     <h1>Resume Player</h1>
     <p class="lede">Pick up YouTube and SoundCloud right where you stopped, on any device.</p>
+    <nav class="tabs" id="tabs">
+      <button data-view="list">Listening <span class="n" id="nList"></span></button>
+      <button data-view="history">History <span class="n" id="nHist"></span></button>
+    </nav>
+    <div id="filters" hidden>
+      <label class="search"><i data-lucide="search"></i><input id="q" type="search" placeholder="Search history" aria-label="Search history"></label>
+      <div class="chips" id="chips">
+        <button data-f="src" data-v="all">All</button>
+        <button data-f="src" data-v="yt">YouTube</button>
+        <button data-f="src" data-v="sc">SoundCloud</button>
+        <span class="sep"></span>
+        <button data-f="range" data-v="0">Any time</button>
+        <button data-f="range" data-v="7">7 days</button>
+        <button data-f="range" data-v="30">30 days</button>
+      </div>
+    </div>
   </header>
 
   <section id="stage" hidden aria-label="Now playing">
@@ -215,24 +247,46 @@ async function add(raw) {
 /* ===== list ===== */
 function row(it) {
   const pct = it.dur ? Math.min(100, it.pos / it.dur * 100) : 0, done = isDone(it);
-  const sub = done ? 'Finished' : it.dur ? `<span class="num">${fmt(it.pos)} / ${fmt(it.dur)}</span> · ${fmt(it.dur - it.pos)} left` : it.pos ? `<span class="num">at ${fmt(it.pos)}</span>` : 'Not started';
+  const sub = done ? `Finished${it.dur ? ` · <span class="num">${fmt(it.dur)}</span>` : ''}` : it.dur ? `<span class="num">${fmt(it.pos)} / ${fmt(it.dur)}</span> · ${fmt(it.dur - it.pos)} left` : it.pos ? `<span class="num">at ${fmt(it.pos)}</span>` : 'Not started';
   return `<li class="row${it.id === cur ? ' on' : ''}${done ? ' done' : ''}" data-id="${esc(it.id)}">
     <button class="hit" data-act="play">
       <span class="thumb">${it.thumb ? `<img src="${esc(it.thumb)}" alt="" loading="lazy">` : ic(it.src === 'yt' ? 'video' : 'audio-lines')}</span>
       <span class="meta"><span class="t">${esc(it.title)}</span>
-        <span class="sub"><span class="src ${it.src}">${it.src === 'yt' ? 'YouTube' : 'SoundCloud'}</span>${sub}</span>
+        <span class="sub"><span class="src ${it.src}">${it.src === 'yt' ? 'YouTube' : 'SoundCloud'}</span><span class="st">${sub}</span></span>
         <span class="bar"><i style="width:${done ? 100 : pct}%"></i></span></span>
     </button>
     <button class="more" data-act="menu" aria-label="Options for ${esc(it.title)}">${ic('ellipsis-vertical')}</button>
   </li>`;
 }
+const empty = (icon, title, text) => `<div class="empty">${ic(icon)}<b>${title}</b>${text}</div>`;
+const finAt = it => it.fin || it.last || it.added;
+const H = { q: '', src: 'all', range: '0' };
+function dayLabel(t) {
+  const d = new Date(t), start = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((start(new Date()) - start(d)) / 864e5);
+  if (diff === 0) return 'Today'; if (diff === 1) return 'Yesterday';
+  return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: diff > 300 ? 'numeric' : undefined });
+}
+function history(done) {
+  const q = H.q.trim().toLowerCase(), since = +H.range ? Date.now() - H.range * 864e5 : 0;
+  const hits = done.filter(it => (H.src === 'all' || it.src === H.src) && finAt(it) >= since && (!q || it.title.toLowerCase().includes(q)));
+  if (!done.length) return empty('history', 'No history yet', 'Things you finish show up here, grouped by day.');
+  if (!hits.length) return empty('search-x', 'Nothing matches', 'Try another search or filter.');
+  const groups = new Map();
+  for (const it of hits.sort((a, b) => finAt(b) - finAt(a))) { const k = dayLabel(finAt(it)); groups.set(k, [...(groups.get(k) || []), it]) }
+  return [...groups].map(([day, list]) => `<div class="sec"><span>${esc(day)}</span><span>${list.length}</span></div><ul>${list.map(row).join('')}</ul>`).join('');
+}
 function render() {
-  const by = (a, b) => (b.last || b.added) - (a.last || a.added);
-  const open = S.items.filter(i => !isDone(i)).sort(by), done = S.items.filter(isDone).sort(by);
-  $('#list').innerHTML = !S.items.length
-    ? `<div class="empty">${ic('list-video')}<b>Nothing here yet</b>Tap + and paste a YouTube or SoundCloud link.</div>`
-    : `${open.length ? `<div class="sec"><span>Listening</span><span>${open.length}</span></div><ul>${open.map(row).join('')}</ul>` : ''}
-       ${done.length ? `<div class="sec"><span>Finished</span><span>${done.length}</span></div><ul>${done.map(row).join('')}</ul>` : ''}`;
+  const view = location.hash === '#history' ? 'history' : 'list';
+  const open = S.items.filter(i => !isDone(i)).sort((a, b) => (b.last || b.added) - (a.last || a.added)), done = S.items.filter(isDone);
+  $('#nList').textContent = open.length; $('#nHist').textContent = done.length;
+  document.querySelectorAll('#tabs button').forEach(b => b.dataset.view === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  document.querySelectorAll('#chips button').forEach(b => b.setAttribute('aria-pressed', H[b.dataset.f] === b.dataset.v));
+  $('#filters').hidden = view !== 'history';
+  $('#list').innerHTML = view === 'history' ? history(done)
+    : open.length ? `<div class="sec"><span>Up next</span><span>${open.length}</span></div><ul>${open.map(row).join('')}</ul>`
+    : S.items.length ? empty('circle-check', 'All caught up', 'Everything is finished. Tap + to add more.')
+    : empty('list-video', 'Nothing here yet', 'Tap + and paste a YouTube or SoundCloud link.');
   const it = cur && find(cur); if (it) $('#stageTitle').textContent = it.title;
   icons();
 }
@@ -255,7 +309,7 @@ async function saveProgress() {
 }
 const startTick = () => { clearInterval(tick); tick = setInterval(saveProgress, 5000) };
 const stopTick = () => { clearInterval(tick); tick = null; saveProgress() };
-function finished() { const it = find(cur); if (it) { clearInterval(tick); tick = null; it.done = true; it.pos = it.dur; it.upd = Date.now(); save(); render() } }
+function finished() { const it = find(cur); if (it) { clearInterval(tick); tick = null; it.done = true; it.pos = it.dur; it.fin = Date.now(); it.upd = Date.now(); save(); render() } }
 function fill(title, thumb) { const it = find(cur); if (it && title && /^(YouTube video|SoundCloud track)$/.test(it.title)) { it.title = title; if (thumb && !it.thumb) it.thumb = thumb; it.upd = Date.now(); save(); render() } }
 
 async function close() {
@@ -266,7 +320,7 @@ async function close() {
 async function play(id) {
   const it = find(id); if (!it) return;
   if (cur) await close();
-  if (isDone(it)) { it.done = false; it.pos = 0 }
+  if (isDone(it)) { it.done = false; it.pos = 0; delete it.fin }
   const start = Math.floor(it.pos || 0);
   cur = id; it.last = it.upd = Date.now(); save();
   const frame = $('#frame'); frame.className = 'frame ' + it.src;
@@ -313,7 +367,7 @@ function menu(id) {
     if (!m) return; $('#menuDlg').close();
     if (m === 'play') return play(id);
     if (m === 'restart') { it.pos = 0; it.done = false; it.upd = Date.now(); save(); return play(id) }
-    if (m === 'done') { it.done = !done; if (!it.done && it.pos >= it.dur - 5) it.pos = 0; it.upd = Date.now(); save(); return render() }
+    if (m === 'done') { it.done = !done; if (it.done) it.fin = Date.now(); else { delete it.fin; if (it.pos >= it.dur - 5) it.pos = 0 } it.upd = Date.now(); save(); return render() }
     if (m === 'del') {
       if (cur === id) close();
       S.items = S.items.filter(x => x !== it); S.gone[id] = Date.now(); save(); render();
@@ -329,6 +383,10 @@ $('#list').onclick = e => {
   b.dataset.act === 'play' ? play(id) : menu(id);
 };
 $('#closeBtn').onclick = close;
+$('#tabs').onclick = e => { const v = e.target.closest('[data-view]')?.dataset.view; if (v) location.hash = v === 'history' ? 'history' : '' };
+addEventListener('hashchange', render);
+$('#chips').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { H[b.dataset.f] = b.dataset.v; render() } };
+$('#q').oninput = e => { H.q = e.target.value; render() };
 $('#fab').onclick = () => { $('#urlIn').value = ''; $('#addErr').textContent = ''; $('#addDlg').showModal() };
 $('#pasteBtn').onclick = async () => { try { $('#urlIn').value = (await navigator.clipboard.readText()).trim() } catch { $('#urlIn').focus() } };
 $('#addForm').onsubmit = async e => {
