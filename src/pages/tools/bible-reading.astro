@@ -1,0 +1,467 @@
+---
+import { tools } from '../../data/tools';
+const tool = tools.find((t) => t.id === 'bible')!;
+---
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0c">
+<title>{tool.title}</title>
+<link rel="icon" type="image/svg+xml" href={`/icons/${tool.iconFile}`}>
+<link rel="manifest" href={`/${tool.manifest}`}>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href={`/icons/${tool.iconFile.replace('.svg', '-192.png')}`}>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<script is:inline src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style is:inline>
+:root{--acc:#14b8a6;--acc-deep:#0d9488;--acc-soft:#14b8a61f;--warn:#fbbf24;--bad:#f87171;--r:14px;--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"IBM Plex Sans Arabic",var(--stp-font-sans);background:var(--stp-canvas);color:var(--stp-text-primary);min-height:100dvh;font-size:15px;line-height:1.6;-webkit-tap-highlight-color:transparent;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:8px}
+svg.lucide{width:1.15em;height:1.15em;stroke-width:2.2;flex:none}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px}
+
+header{padding:calc(12px + env(safe-area-inset-top)) 0 8px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-family:"Reem Kufi",serif;font-size:28px;font-weight:600;margin:14px 0 0}
+.lede{color:var(--stp-text-secondary);font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--stp-surface);border:1px solid var(--stp-border-subtle);font-size:13px;color:var(--stp-text-secondary)}
+.pill.on{color:var(--stp-text-primary)}
+.pill.warn{color:var(--warn);border-color:#fbbf2455}
+
+.tabs{display:flex;gap:4px;padding:4px;margin-top:16px;background:var(--stp-surface);border:1px solid var(--stp-border-subtle);border-radius:12px}
+.tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px;border-radius:9px;font-weight:600;font-size:14px;color:var(--stp-text-secondary)}
+.tabs button[aria-current]{background:var(--stp-surface-active);color:var(--stp-text-primary)}
+
+/* plan hero */
+.hero{margin-top:18px;padding:16px;border-radius:18px;background:linear-gradient(160deg,#14b8a622,transparent 70%),var(--stp-surface);border:1px solid var(--stp-border-subtle)}
+.hero h2{font-size:18px;font-weight:700;line-height:1.35}
+.hero .meta{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--stp-text-secondary);font-size:13px;margin-top:2px}
+.bar{display:block;height:6px;border-radius:6px;background:var(--stp-surface-active);margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .5s var(--ease)}
+.stats{display:flex;justify-content:space-between;font-size:12.5px;color:var(--stp-text-secondary);margin-top:6px}
+.switch{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:14px}
+.switch button{flex:none;padding:6px 12px;border-radius:999px;font-size:13px;border:1px solid var(--stp-border-subtle);color:var(--stp-text-secondary);max-width:70vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.switch button[aria-pressed=true]{background:var(--acc-soft);border-color:var(--acc);color:var(--stp-text-primary)}
+
+.sec{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:24px 0 10px;font-size:13px;font-weight:700;color:var(--stp-text-muted)}
+.sec .t{color:var(--stp-text-primary);font-size:16px}
+.sec.miss .t{color:var(--warn)}
+
+/* chapter groups */
+.grp{background:var(--stp-surface);border:1px solid var(--stp-border-subtle);border-radius:var(--r);padding:12px;margin-bottom:8px}
+.gh{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.gh b{font-size:15.5px}
+.gh .rng{color:var(--stp-text-secondary);font-size:13px}
+.gh .all{margin-inline-start:auto;font-size:12.5px;color:var(--acc);font-weight:600;padding:4px 8px;border-radius:8px}
+.gh .all:hover{background:var(--acc-soft)}
+.chs{display:flex;flex-wrap:wrap;gap:6px}
+.ch{min-width:44px;height:40px;padding:0 8px;border-radius:10px;border:1px solid var(--stp-border-default);background:var(--stp-canvas);font-weight:600;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:4px;transition:background .15s,border-color .15s}
+.ch.on{background:var(--acc-deep);border-color:var(--acc-deep);color:#fff}
+.ch.on::before{content:"✓";font-size:12px}
+.done-note{display:flex;align-items:center;gap:10px;padding:14px;border-radius:var(--r);background:var(--acc-soft);border:1px solid #14b8a655;font-weight:600}
+.done-note svg.lucide{color:var(--acc);width:22px;height:22px}
+
+/* plans list */
+ul{list-style:none;display:grid;gap:8px}
+.row{display:flex;align-items:stretch;background:var(--stp-surface);border:1px solid var(--stp-border-subtle);border-radius:var(--r)}
+.row.cur{border-color:var(--acc)}
+.row.failed{opacity:.6}
+.hit{flex:1;min-width:0;padding:12px;text-align:start}
+.hit .t{font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}
+.hit .sub{font-size:12.5px;color:var(--stp-text-secondary);margin-top:2px}
+.tag{font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;flex:none}
+.tag.active{background:var(--acc-soft);color:var(--acc)}
+.tag.done{background:#22c55e22;color:#4ade80}
+.tag.failed{background:#f8717122;color:var(--bad)}
+.tag.soon{background:var(--stp-surface-active);color:var(--stp-text-secondary)}
+.more{width:44px;display:grid;place-items:center;color:var(--stp-text-muted)}
+.more:hover{color:var(--stp-text-primary)}
+.empty{text-align:center;padding:56px 20px;color:var(--stp-text-secondary)}
+.empty svg.lucide{width:44px;height:44px;color:var(--acc);margin-bottom:12px}
+.empty b{display:block;color:var(--stp-text-primary);font-size:17px;margin-bottom:4px}
+.empty .btn{margin-top:16px}
+
+.fab{position:fixed;inset-inline-end:max(18px,env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:18px;background:var(--acc-deep);color:#fff;display:grid;place-items:center;box-shadow:0 10px 30px -8px #0d9488aa;z-index:30;transition:transform .2s var(--ease)}
+.fab:active{transform:scale(.93)}
+.fab svg.lucide{width:26px;height:26px}
+
+/* dialogs */
+dialog{margin:auto auto 0;width:100%;max-width:560px;max-height:90dvh;overflow:auto;border:0;border-radius:20px 20px 0 0;background:var(--stp-surface-elevated);color:var(--stp-text-primary);padding:20px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:var(--stp-shadow-lg)}
+dialog[open]{animation:up .35s var(--ease)}
+dialog::backdrop{background:#0009}
+@media (min-width:640px){dialog{margin:auto;border-radius:20px}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+dialog h2{font-size:18px;margin-bottom:2px}
+dialog p{color:var(--stp-text-secondary);font-size:13.5px}
+.lbl{display:block;font-size:13px;font-weight:700;color:var(--stp-text-secondary);margin:16px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{padding:7px 13px;border-radius:999px;font-size:13.5px;border:1px solid var(--stp-border-subtle);color:var(--stp-text-secondary)}
+.chips button[aria-pressed=true]{background:var(--acc-soft);border-color:var(--acc);color:var(--stp-text-primary)}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:5px;max-height:240px;overflow:auto;padding:2px;border-radius:12px}
+.books h3{grid-column:1/-1;font-size:12px;color:var(--stp-text-muted);margin:6px 0 0}
+.books button{padding:7px 6px;border-radius:9px;font-size:13px;border:1px solid var(--stp-border-subtle);text-align:center;color:var(--stp-text-secondary)}
+.books button[aria-pressed=true]{background:var(--acc-deep);border-color:var(--acc-deep);color:#fff}
+.inrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input[type=number],input[type=date]{padding:10px 12px;border-radius:12px;background:var(--stp-canvas);border:1px solid var(--stp-border-default);font-size:16px;color-scheme:dark}
+input[type=number]{width:96px}
+input:focus{outline:none;border-color:var(--acc)}
+.summary{margin-top:16px;padding:12px;border-radius:12px;background:var(--stp-canvas);font-size:13.5px;color:var(--stp-text-secondary)}
+.summary b{color:var(--stp-text-primary)}
+.err{color:var(--bad);font-size:13px;margin-top:8px;min-height:1.2em}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:11px 16px;border-radius:12px;font-weight:600;font-size:14px}
+.btn.pri{background:var(--acc-deep);color:#fff}
+.btn.ghost{background:var(--stp-surface-hover)}
+.menu{display:grid;gap:4px;margin-top:12px}
+.menu button{display:flex;align-items:center;gap:12px;padding:13px 12px;border-radius:12px;text-align:start;font-size:15px}
+.menu button:hover{background:var(--stp-surface-hover)}
+.menu .danger{color:var(--bad)}
+.day{margin-top:14px}
+.day .dh{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--stp-text-secondary);margin-bottom:6px}
+.day.today .dh{color:var(--acc)}
+.day.past .dh{color:var(--stp-text-muted)}
+
+.toast{position:fixed;inset-inline:0;bottom:calc(92px + env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none;z-index:50}
+.toast div{pointer-events:auto;background:var(--stp-text-primary);color:var(--stp-canvas);padding:10px 14px;border-radius:12px;font-weight:600;font-size:14px;display:flex;gap:12px;align-items:center;box-shadow:var(--stp-shadow-lg);animation:toast 3.2s var(--ease) both}
+.toast button{color:var(--acc-deep);font-weight:700}
+@keyframes toast{0%{opacity:0;transform:translateY(10px)}8%,88%{opacity:1;transform:none}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="top">
+      <a href="/" class="stp-nav-back">← الأدوات</a>
+      <button id="syncBtn" class="pill" hidden></button>
+    </div>
+    <h1>قراية الكتاب المقدس</h1>
+    <p class="lede">حط لنفسك خطة، وكل يوم هتلاقي قرايتك جاهزة.</p>
+    <nav class="tabs" id="tabs">
+      <button data-view="today"><i data-lucide="book-open"></i>النهارده</button>
+      <button data-view="plans"><i data-lucide="history"></i>المحاولات</button>
+    </nav>
+  </header>
+  <main id="main"></main>
+</div>
+
+<button class="fab" id="fab" aria-label="محاولة جديدة"><i data-lucide="plus"></i></button>
+
+<dialog id="planDlg">
+  <form id="planForm">
+    <h2 id="planTitle">محاولة جديدة</h2>
+    <p>اختار هتقرا إيه، وفي قد إيه.</p>
+    <span class="lbl">هتقرا إيه؟</span>
+    <div class="chips" id="scope">
+      <button type="button" data-s="all">الكتاب كله</button>
+      <button type="button" data-s="ot">العهد القديم</button>
+      <button type="button" data-s="nt">العهد الجديد</button>
+      <button type="button" data-s="none">امسح الاختيار</button>
+    </div>
+    <div class="books" id="books" style="margin-top:10px"></div>
+    <span class="lbl">في كام يوم؟</span>
+    <div class="inrow">
+      <input type="number" id="daysIn" min="1" max="3650" inputmode="numeric" aria-label="عدد الأيام">
+      <div class="chips" id="dayChips">
+        <button type="button" data-d="7">أسبوع</button>
+        <button type="button" data-d="30">شهر</button>
+        <button type="button" data-d="90">٣ شهور</button>
+        <button type="button" data-d="365">سنة</button>
+      </div>
+    </div>
+    <span class="lbl">هتبدأ إمتى؟</span>
+    <input type="date" id="startIn" aria-label="تاريخ البداية" required>
+    <div class="summary" id="summary"></div>
+    <div class="err" id="planErr" role="alert"></div>
+    <div class="actions">
+      <button type="button" class="btn ghost" data-close>إلغاء</button>
+      <button class="btn pri" id="planSave"><i data-lucide="check"></i>ابدأ</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="menuDlg"><div id="menuBody"></div></dialog>
+<dialog id="schedDlg"><div id="schedBody"></div></dialog>
+<div class="toast" id="toast" aria-live="polite"></div>
+
+<script is:inline type="module">
+import { BOOKS, OT, schedule, dayIndex } from '/bible.js';
+import { sync } from '/cloud.js';
+
+/* ===== state: localStorage is the source; cloud.js mirrors it to users/{uid}/tools/bible ===== */
+const KEY = 'bible-v1';
+let cloud = null;
+const norm = d => ({ plans: Array.isArray(d?.plans) ? d.plans : [], gone: d?.gone || {}, cur: d?.cur || null });
+let S; try { S = norm(JSON.parse(localStorage.getItem(KEY))) } catch { S = norm() }
+function save() {
+  const j = JSON.stringify(S);
+  if (localStorage.getItem(KEY) === j) return;
+  try { localStorage.setItem(KEY, j); localStorage.setItem(KEY + ':at', Date.now()) } catch {}
+  cloud?.changed();
+}
+const touch = p => { p.upd = Date.now(); save(); render() };
+
+/* ===== helpers ===== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ic = n => `<i data-lucide="${n}"></i>`;
+const icons = () => window.lucide?.createIcons();
+const n = x => Number(x).toLocaleString('ar-EG');
+const pad = x => String(x).padStart(2, '0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` };
+const addDays = (s, k) => new Date(Date.parse(s) + k * 864e5).toISOString().slice(0, 10);
+const fmtDate = (s, long) => new Date(s + 'T00:00').toLocaleDateString('ar-EG', long ? { weekday: 'long', day: 'numeric', month: 'long' } : { day: 'numeric', month: 'short', year: s.slice(0, 4) === today().slice(0, 4) ? undefined : 'numeric' });
+const ALL = BOOKS.map((_, i) => i), OTB = ALL.slice(0, OT), NTB = ALL.slice(OT);
+const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+const K = x => x.b + ':' + x.c;
+const daysWord = d => d === 1 ? 'يوم' : d === 2 ? 'يومين' : d <= 10 ? `${n(d)} أيام` : `${n(d)} يوم`;
+function toast(msg, undo) {
+  const t = $('#toast'); t.innerHTML = `<div>${esc(msg)}${undo ? '<button>تراجع</button>' : ''}</div>`;
+  if (undo) t.querySelector('button').onclick = () => { undo(); t.innerHTML = '' };
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.innerHTML = '', 3300);
+}
+
+/* ===== plan math ===== */
+const memo = new Map();
+function sched(p) { // ponytail: recompute only when books/days change
+  const k = p.books.join(',') + '|' + p.days;
+  if (!memo.has(k)) memo.set(k, schedule(p.books, p.days));
+  return memo.get(k);
+}
+function scopeName(books) {
+  const b = [...books].sort((x, y) => x - y);
+  if (same(b, ALL)) return 'الكتاب المقدس كله';
+  if (same(b, OTB)) return 'العهد القديم';
+  if (same(b, NTB)) return 'العهد الجديد';
+  if (b.length <= 3) return b.map(i => BOOKS[i].name).join(' و');
+  return `${n(b.length)} سفر`;
+}
+const title = p => `${scopeName(p.books)} في ${daysWord(p.days)}`;
+function info(p) {
+  const s = sched(p), flat = s.flat(), read = flat.filter(x => p.read[K(x)]).length;
+  const di = dayIndex(p.start, today()), end = addDays(p.start, p.days - 1);
+  const state = p.failed ? 'failed' : read === flat.length ? 'done' : di < 0 ? 'soon' : 'active';
+  return { s, flat, read, total: flat.length, di, end, state, pct: flat.length ? read / flat.length * 100 : 0 };
+}
+const TAG = { active: 'شغالة', done: 'خلصت', failed: 'فشلت', soon: 'لسه هتبدأ' };
+function current() {
+  const live = S.plans.filter(p => !p.failed);
+  return S.plans.find(p => p.id === S.cur && !p.failed) || live.find(p => info(p).state === 'active') || live[0] || null;
+}
+
+/* ===== chapter groups: consecutive chapters of the same book share a card ===== */
+function groups(list, p) {
+  const out = [];
+  for (const x of list) { const g = out.at(-1); g && g.b === x.b ? g.cs.push(x.c) : out.push({ b: x.b, cs: [x.c] }) }
+  return out.map(g => {
+    const left = g.cs.filter(c => !p.read[g.b + ':' + c]).length;
+    const run = g.cs.at(-1) - g.cs[0] + 1 === g.cs.length;
+    const rng = g.cs.length === 1 ? `إصحاح ${n(g.cs[0])}` : run ? `${n(g.cs[0])}–${n(g.cs.at(-1))}` : `${n(g.cs.length)} إصحاح`;
+    return `<div class="grp" data-p="${p.id}"><div class="gh"><b>${esc(BOOKS[g.b].name)}</b><span class="rng">${rng}</span>
+      ${g.cs.length > 1 ? `<button class="all" data-all="${g.cs.map(c => g.b + ':' + c).join(' ')}">${left ? 'علّم الكل' : 'شيل العلامات'}</button>` : ''}</div>
+      <div class="chs">${g.cs.map(c => { const on = !!p.read[g.b + ':' + c]; return `<button class="ch${on ? ' on' : ''}" data-k="${g.b}:${c}" aria-pressed="${on}" aria-label="${esc(BOOKS[g.b].name)} ${c}">${n(c)}</button>` }).join('')}</div></div>`;
+  }).join('');
+}
+function mark(p, keys, on) {
+  for (const k of keys) on ? (p.read[k] = Date.now()) : delete p.read[k];
+  const now = info(p).state; touch(p);
+  if (on && now === 'done') toast('مبروك! خلصت المحاولة دي كلها 🎉');
+}
+
+/* ===== views ===== */
+const empty = (icon, t, body, btn) => `<div class="empty">${ic(icon)}<b>${t}</b>${body}${btn ? `<br><button class="btn pri" data-new>${ic('plus')}${btn}</button>` : ''}</div>`;
+function todayView() {
+  const p = current();
+  if (!p) return S.plans.length
+    ? empty('rotate-ccw', 'مفيش محاولة شغالة', 'كل المحاولات اللي فاتت خلصت أو فشلت. ابدأ واحدة جديدة.', 'محاولة جديدة')
+    : empty('book-open', 'لسه مفيش خطة', 'ابدأ محاولة: اختار الأسفار والمدة، وكل يوم هتلاقي قرايتك هنا.', 'ابدأ أول محاولة');
+  S.cur = p.id;
+  const f = info(p), live = S.plans.filter(x => x === p || ['active', 'soon'].includes(info(x).state));
+  const dayTxt = f.di < 0 ? `بتبدأ ${fmtDate(p.start, true)}` : f.di >= p.days ? 'المدة خلصت' : `اليوم ${n(f.di + 1)} من ${n(p.days)}`;
+  const due = f.s.slice(0, Math.max(0, Math.min(f.di + 1, p.days))).flat().length, behind = due - f.read;
+  let html = `<section class="hero">
+    <h2>${esc(title(p))}</h2>
+    <div class="meta"><span>${dayTxt}</span><span>${fmtDate(p.start)} ← ${fmtDate(f.end)}</span></div>
+    <span class="bar"><i style="width:${f.pct}%"></i></span>
+    <div class="stats"><span>${n(f.read)} من ${n(f.total)} إصحاح</span><span>${f.state === 'done' ? 'خلصت' : behind > 0 ? `متأخر ${n(behind)} إصحاح` : behind < 0 ? `سابق بـ ${n(-behind)} إصحاح` : 'ماشي في معادك'}</span></div>
+    ${live.length > 1 ? `<div class="switch" id="switch">${live.map(x => `<button data-cur="${x.id}" aria-pressed="${x.id === p.id}">${esc(title(x))}</button>`).join('')}</div>` : ''}
+  </section>`;
+
+  if (f.state === 'done') return html + `<div class="sec"></div><div class="done-note">${ic('party-popper')}خلصت المحاولة دي كلها. مجد للرب!</div>`;
+  if (f.di < 0) return html + `<div class="sec"><span class="t">أول يوم</span><span>${fmtDate(p.start, true)}</span></div>${groups(f.s[0], p)}`;
+
+  const missed = f.s.slice(0, Math.min(f.di, p.days)).flat().filter(x => !p.read[K(x)]);
+  if (f.di < p.days) {
+    const t = f.s[f.di], left = t.filter(x => !p.read[K(x)]).length;
+    html += `<div class="sec"><span class="t">قراية النهارده</span><span>${fmtDate(today(), true)}</span></div>`;
+    html += !t.length ? `<div class="done-note">${ic('coffee')}مفيش قراية مخصوصة النهارده.${missed.length ? ' كمّل اللي فاتك.' : ''}</div>`
+      : (left ? '' : `<div class="done-note" style="margin-bottom:8px">${ic('circle-check')}خلصت قراية النهارده</div>`) + groups(t, p);
+  }
+  if (missed.length) html += `<div class="sec miss"><span class="t">اللي فاتك</span><span>${n(missed.length)} إصحاح</span></div>${groups(missed, p)}`;
+  if (f.di + 1 < p.days) html += `<div class="sec"><span class="t">بكره</span><span>${fmtDate(addDays(today(), 1), true)}</span></div>${groups(f.s[f.di + 1], p)}`;
+  return html;
+}
+function plansView() {
+  if (!S.plans.length) return empty('history', 'مفيش محاولات لسه', 'كل محاولة تبدأها هتتسجل هنا: اللي شغالة واللي خلصت واللي فشلت.', 'محاولة جديدة');
+  const rank = { active: 0, soon: 1, done: 2, failed: 3 }, cur = current();
+  const list = S.plans.map(p => [p, info(p)]).sort((a, b) => rank[a[1].state] - rank[b[1].state] || b[0].created - a[0].created);
+  return `<div class="sec"><span class="t">كل المحاولات</span><span>${n(list.length)}</span></div><ul>${list.map(([p, f]) => `
+    <li class="row ${f.state}${p === cur ? ' cur' : ''}" data-id="${p.id}">
+      <button class="hit" data-act="open"><span class="t">${esc(title(p))}<span class="tag ${f.state}">${TAG[f.state]}</span></span>
+        <span class="sub" style="display:block">${fmtDate(p.start)} ← ${fmtDate(f.end)} · ${n(f.read)}/${n(f.total)} إصحاح</span>
+        <span class="bar"><i style="width:${f.pct}%"></i></span></button>
+      <button class="more" data-act="menu" aria-label="خيارات">${ic('ellipsis-vertical')}</button>
+    </li>`).join('')}</ul>`;
+}
+function render() {
+  const view = location.hash === '#plans' ? 'plans' : 'today';
+  document.querySelectorAll('#tabs button').forEach(b => b.dataset.view === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  $('#main').innerHTML = view === 'plans' ? plansView() : todayView();
+  if ($('#schedDlg').open) $('#schedBody').innerHTML = schedHtml(find($('#schedDlg').dataset.id));
+  icons();
+}
+const find = id => S.plans.find(p => p.id === id);
+
+/* ===== full schedule ===== */
+function schedHtml(p) {
+  if (!p) return '';
+  const f = info(p);
+  return `<h2>${esc(title(p))}</h2><p>${n(f.read)} من ${n(f.total)} إصحاح · اضغط على أي إصحاح تعلّم عليه</p>` + f.s.map((d, i) => `
+    <div class="day${i === f.di ? ' today' : i < f.di ? ' past' : ''}"><div class="dh"><span>اليوم ${n(i + 1)}${i === f.di ? ' · النهارده' : ''}</span><span>${fmtDate(addDays(p.start, i), true)}</span></div>
+    ${d.length ? groups(d, p) : '<p>راحة</p>'}</div>`).join('') + `<div class="actions"><button class="btn ghost" data-close>قفل</button></div>`;
+}
+
+/* ===== new / edit dialog ===== */
+let editing = null, pick = new Set();
+function bookGrid() {
+  const btn = i => `<button type="button" data-b="${i}" aria-pressed="${pick.has(i)}">${esc(BOOKS[i].name)}</button>`;
+  $('#books').innerHTML = `<h3>العهد القديم</h3>${OTB.map(btn).join('')}<h3>العهد الجديد</h3>${NTB.map(btn).join('')}`;
+  const b = [...pick].sort((x, y) => x - y);
+  document.querySelectorAll('#scope button').forEach(x => x.setAttribute('aria-pressed', x.dataset.s === 'all' ? same(b, ALL) : x.dataset.s === 'ot' ? same(b, OTB) : x.dataset.s === 'nt' ? same(b, NTB) : false));
+  summary();
+}
+function summary() {
+  const d = +$('#daysIn').value, b = [...pick];
+  document.querySelectorAll('#dayChips button').forEach(x => x.setAttribute('aria-pressed', +x.dataset.d === d));
+  if (!b.length) return $('#summary').textContent = 'اختار سفر واحد على الأقل.';
+  const ch = b.reduce((s, i) => s + BOOKS[i].v.length, 0), start = $('#startIn').value;
+  $('#summary').innerHTML = `<b>${n(ch)}</b> إصحاح` + (d >= 1 ? ` · حوالي <b>${n(Math.round(ch / d * 10) / 10)}</b> إصحاح في اليوم` + (start ? ` · آخر يوم <b>${fmtDate(addDays(start, d - 1), true)}</b>` : '') : '');
+}
+function openPlan(p, copy) {
+  editing = copy ? null : p;
+  pick = new Set(p ? p.books : ALL);
+  $('#daysIn').value = p ? p.days : 30;
+  $('#startIn').value = p && !copy ? p.start : today();
+  $('#planTitle').textContent = editing ? 'تعديل المحاولة' : copy ? 'ابدأها من جديد' : 'محاولة جديدة';
+  $('#planSave').lastChild.textContent = editing ? 'احفظ' : 'ابدأ';
+  $('#planErr').textContent = '';
+  bookGrid(); $('#planDlg').showModal(); icons();
+}
+$('#books').onclick = e => { const b = e.target.closest('[data-b]'); if (!b) return; const i = +b.dataset.b; pick.has(i) ? pick.delete(i) : pick.add(i); bookGrid() };
+$('#scope').onclick = e => { const s = e.target.closest('[data-s]')?.dataset.s; if (!s) return; pick = new Set({ all: ALL, ot: OTB, nt: NTB, none: [] }[s]); bookGrid() };
+$('#dayChips').onclick = e => { const d = e.target.closest('[data-d]')?.dataset.d; if (d) { $('#daysIn').value = d; summary() } };
+$('#daysIn').oninput = summary; $('#startIn').oninput = summary;
+$('#planForm').onsubmit = e => {
+  e.preventDefault();
+  const days = Math.round(+$('#daysIn').value), start = $('#startIn').value, books = [...pick].sort((a, b) => a - b);
+  const err = !books.length ? 'اختار سفر واحد على الأقل.' : !(days >= 1 && days <= 3650) ? 'المدة لازم تبقى بين يوم و٣٦٥٠ يوم.' : !start ? 'اختار تاريخ البداية.' : '';
+  if (err) return $('#planErr').textContent = err;
+  if (editing) Object.assign(editing, { books, days, start }); // read marks are per chapter, so they survive
+  else { const p = { id: crypto.randomUUID(), books, days, start, read: {}, failed: false, created: Date.now() }; S.plans.push(p); editing = p }
+  S.cur = editing.id; $('#planDlg').close(); touch(editing);
+  if (location.hash === '#plans') location.hash = '';
+};
+
+/* ===== plan menu ===== */
+function menu(id) {
+  const p = find(id), f = info(p);
+  $('#menuBody').innerHTML = `<h2>${esc(title(p))}</h2><p>${TAG[f.state]} · ${n(f.read)} من ${n(f.total)} إصحاح</p>
+    <div class="menu">
+      <button data-m="sched">${ic('calendar-days')} الخطة كلها يوم بيوم</button>
+      <button data-m="edit">${ic('pencil')} عدّل المواعيد أو الأسفار</button>
+      <button data-m="fail">${ic(p.failed ? 'undo-2' : 'flag')} ${p.failed ? 'رجّعها شغالة' : 'علّمها إنها فشلت'}</button>
+      <button data-m="again">${ic('rotate-ccw')} ابدأها من جديد</button>
+      <button data-m="del" class="danger">${ic('trash-2')} امسحها</button>
+    </div>`;
+  $('#menuBody').onclick = e => {
+    const m = e.target.closest('[data-m]')?.dataset.m; if (!m) return; $('#menuDlg').close();
+    if (m === 'sched') { $('#schedDlg').dataset.id = id; $('#schedBody').innerHTML = schedHtml(p); $('#schedDlg').showModal(); icons(); setTimeout(() => $('#schedDlg .day.today')?.scrollIntoView({ block: 'center' }), 50) }
+    if (m === 'edit') openPlan(p);
+    if (m === 'again') openPlan(p, true);
+    if (m === 'fail') { p.failed = !p.failed; if (!p.failed) S.cur = id; touch(p); toast(p.failed ? 'اتعلّمت إنها فشلت. تقدر ترجّعها من نفس المنيو' : 'رجعت شغالة') }
+    if (m === 'del') {
+      S.plans = S.plans.filter(x => x !== p); S.gone[id] = Date.now(); save(); render();
+      toast('اتمسحت', () => { delete S.gone[id]; S.plans.push(p); touch(p) });
+    }
+  };
+  $('#menuDlg').showModal(); icons();
+}
+
+/* ===== wiring ===== */
+function onChapter(e) {
+  const g = e.target.closest('.grp'); if (!g) return false;
+  const p = find(g.dataset.p), ch = e.target.closest('[data-k]'), all = e.target.closest('[data-all]');
+  if (ch) mark(p, [ch.dataset.k], !p.read[ch.dataset.k]);
+  else if (all) { const ks = all.dataset.all.split(' '); mark(p, ks, ks.some(k => !p.read[k])) }
+  return true;
+}
+$('#main').onclick = e => {
+  if (onChapter(e)) return;
+  if (e.target.closest('[data-new]')) return openPlan(null);
+  const c = e.target.closest('[data-cur]'); if (c) { S.cur = c.dataset.cur; save(); return render() }
+  const b = e.target.closest('[data-act]'), id = b?.closest('.row')?.dataset.id; if (!id) return;
+  if (b.dataset.act === 'menu') return menu(id);
+  const p = find(id); if (p.failed) return menu(id);
+  S.cur = id; save(); location.hash = '';
+};
+$('#schedBody').onclick = onChapter;
+$('#fab').onclick = () => openPlan(null);
+$('#tabs').onclick = e => { const v = e.target.closest('[data-view]')?.dataset.view; if (v) location.hash = v === 'plans' ? 'plans' : '' };
+addEventListener('hashchange', render);
+addEventListener('visibilitychange', () => !document.hidden && render()); // new day while the app sat open
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close() }));
+
+/* ===== sync ===== */
+function merge(a, b) { // union by id, newest edit wins, removals win if newer than the edit
+  const gone = { ...a.gone }; for (const [k, t] of Object.entries(b.gone)) gone[k] = Math.max(gone[k] || 0, t);
+  const m = new Map(); for (const p of [...a.plans, ...b.plans]) if (!m.has(p.id) || p.upd > m.get(p.id).upd) m.set(p.id, p);
+  return { plans: [...m.values()].filter(p => !(gone[p.id] > p.upd)), gone, cur: a.cur || b.cur };
+}
+let cloudSt = null, cloudUser = null;
+const CLOUD = { off: ['cloud-off', 'مزامنة'], syncing: ['refresh-cw', 'بيزامن'], on: ['cloud', 'متزامن'], error: ['cloud-off', 'جرّب تاني'], denied: ['shield-x', 'مش مسموح'] };
+function paintSync() {
+  const b = $('#syncBtn'); if (!cloudSt) return;
+  b.hidden = false; b.className = 'pill ' + (cloudSt === 'on' ? 'on' : cloudSt === 'syncing' || cloudSt === 'off' ? '' : 'warn');
+  b.innerHTML = ic(CLOUD[cloudSt][0]) + CLOUD[cloudSt][1]; icons();
+}
+$('#syncBtn').onclick = () => {
+  if (cloudSt !== 'on' && cloudSt !== 'syncing') return cloud?.signIn();
+  $('#menuBody').innerHTML = `<h2>المزامنة</h2><p>داخل بـ <b dir="ltr">${esc(cloudUser?.email)}</b>. محاولاتك وعلاماتك موجودة على أي جهاز تدخل منه.</p><div class="menu"><button data-m="out">${ic('log-out')} خروج</button></div>`;
+  $('#menuBody').onclick = e => { if (e.target.closest('[data-m]')) { $('#menuDlg').close(); cloud.signOut(); toast('خرجت. البيانات لسه على الجهاز ده') } };
+  $('#menuDlg').showModal(); icons();
+};
+
+render();
+cloud = sync({ tool: 'bible', key: KEY,
+  onApply(d) { S = norm(d); render() },
+  onStatus(s, u) { const was = cloudSt; cloudSt = s; cloudUser = u; paintSync();
+    if (s === 'denied' && was !== 'denied') toast('حساب جوجل ده مش مسموح له') },
+  // ponytail: both sides changed while apart, so merge them instead of asking
+  onConflict(local, remote) { S = merge(norm(local), norm(remote)); save(); render(); return Promise.resolve('local') },
+});
+</script>
+<script is:inline>
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(e => console.warn('[SW]', e)));
+</script>
+</body>
+</html>

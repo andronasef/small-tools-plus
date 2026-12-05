@@ -16,7 +16,8 @@ export const GET: APIRoute = async () => {
     './icons/icon-maskable-512.png',
     './style.css',
     './tailwind.css',
-    './cloud.js'
+    './cloud.js',
+    './bible.js'
   ];
 
   for (const tool of tools) {

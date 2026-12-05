@@ -216,6 +216,28 @@ export const tools: Tool[] = [
     mobile: true,
     manifest: "manifest-player.webmanifest",
   },
+  {
+    id: "bible",
+    number: "11",
+    title: "قراية الكتاب المقدس",
+    shortTitle: "الكتاب المقدس",
+    file: "tools/bible-reading.html",
+    filename: "bible-reading.html",
+    category: "Wellbeing",
+    badge: "Cloud Sync",
+    description:
+      "Bible reading plans: pick books and days, see today's chapters, track what you missed",
+    keywords:
+      "bible reading plan tracker chapters old new testament الكتاب المقدس قراءة اصحاحات اسفار عهد",
+    icon: "book-open",
+    iconFile: "tool-bible.svg",
+    accentColor: "#0d9488",
+    bgGradientEnd: "#0f766e",
+    mobile: true,
+    manifest: "manifest-bible.webmanifest",
+    lang: "ar",
+    dir: "rtl",
+  },
 ];
 
 export const categories = [
