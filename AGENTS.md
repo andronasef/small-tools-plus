@@ -41,6 +41,7 @@ small-tools-plus/
 │       ├── [manifest].webmanifest.ts # Dynamic Standalone PWA manifest generator for mobile tools
 │       ├── sw.js.ts              # Dynamic Service Worker generator (precache list + HTTP 206)
 │       └── tools/                # Native Astro tool pages
+│           ├── basouma-counter.astro
 │           ├── daily-workout.astro
 │           ├── feelings-wheel-ar.astro
 │           ├── interactive_week_month_calendar.astro
@@ -89,6 +90,7 @@ small-tools-plus/
   5. Sleep Cycle Calculator (`sleep-calculator`)
   6. Task Triage Organizer (`task-organizer`)
   7. Work System (`work-system`) — syncs via `public/cloud.js` (Firebase Google sign-in + Firestore, one doc per tool at `users/{uid}/tools/{tool}`; Firestore rules allow only the owner's account)
+  8. Basouma Counter (`basouma-counter`) — per-day tally with editable past days, synced via `public/cloud.js`
 
 ---
 

@@ -238,6 +238,27 @@ export const tools: Tool[] = [
     lang: "ar",
     dir: "rtl",
   },
+  {
+    id: "basouma",
+    number: "12",
+    title: "فكّرت في بسومة كام مرّة",
+    shortTitle: "بسومة",
+    file: "tools/basouma-counter.html",
+    filename: "basouma-counter.html",
+    category: "Wellbeing",
+    badge: "Cloud Sync",
+    description: "عدّاد يومي: كل مرة تفكّر دوس زائد، وتقدر تسجّل أيام قديمة",
+    keywords:
+      "basouma counter daily tally log history بسومة فكرت كام مرة عداد سجل ايام",
+    icon: "heart",
+    iconFile: "tool-basouma.svg",
+    accentColor: "#7c3aed",
+    bgGradientEnd: "#6d28d9",
+    mobile: true,
+    manifest: "manifest-basouma.webmanifest",
+    lang: "ar",
+    dir: "rtl",
+  },
 ];
 
 export const categories = [
